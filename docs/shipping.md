@@ -1,0 +1,84 @@
+# Shipping your app
+
+## 1. Choose a bundle flavour
+
+| Flavour | Contents | Size | Works offline | Speed on NVIDIA |
+| --- | --- | --- | --- | --- |
+| **Full** | runtime (CUDA + Vulkan + CPU) + models | 4.4 GB | yes | 369 tokens/s |
+| Full without CUDA | runtime (Vulkan + CPU) + models | 3.6 GB | yes | 274 tokens/s (Vulkan) |
+| Slim | runtime + no models | 0.2–1.0 GB | first run downloads 3.45 GB | same as above |
+
+Recommendation: **full with CUDA** when speed matters (games), **full without CUDA** when download size matters.
+Slim only if your installer cannot carry 3.5 GB; it needs internet on first run and depends on the download
+URLs in `package.json` staying up (they point at Hugging Face).
+
+```powershell
+# full
+python tools\build_bundle.py --out dist\pi --backends cuda,vulkan,cpu --model main=…\gemma-4-E2B_q4_0-it.gguf --model draft=…\mtp-gemma-4-E2B-it.gguf
+# without CUDA
+python tools\build_bundle.py --out dist\pi --backends vulkan,cpu --model main=… --model draft=…
+# slim (models are hashed for verification but not copied)
+python tools\build_bundle.py --out dist\pi --slim --model main=… --model draft=…
+```
+
+With a slim bundle, connect with `fetch=True` (Python) / `fetch: true` (C#), or run `pi-host fetch` from your
+installer, and show the user that a 3.5 GB download is happening.
+
+## 2. Put the bundle in your app
+
+Copy the whole `pi` folder next to your executable. The SDKs look for `<app folder>\pi` automatically;
+otherwise pass `bundle_dir` / `bundleDir` or set `PI_BUNDLE`.
+
+| Engine / app | Where |
+| --- | --- |
+| .NET app | `pi\` in the output folder (`<Content Include="pi\**" CopyToOutputDirectory="PreserveNewest" />`) |
+| Unity | `Assets/StreamingAssets/pi/`, then `Path.Combine(Application.streamingAssetsPath, "pi")` |
+| Unreal | Project Settings → Packaging → Additional Non-Asset Directories to Copy → `pi` |
+| Python app | next to your entry script, or wherever your packager puts data files |
+
+The bundle may live in a read-only location such as `Program Files`: pi-host only reads it and copies into the
+user's `%LOCALAPPDATA%`.
+
+## 3. Installer (optional but recommended)
+
+The SDK installs on first `connect`, which costs about 10 seconds the first time on a fast SSD. To move that
+into your installer, run as the installing user:
+
+```
+"{app}\pi\pi-host.exe" install --bundle "{app}\pi" --app my-app
+```
+
+Example for Inno Setup:
+
+```ini
+[Run]
+Filename: "{app}\pi\pi-host.exe"; Parameters: "install --bundle ""{app}\pi"" --app my-app"; Flags: runhidden waituntilterminated
+
+[UninstallRun]
+Filename: "{app}\pi\pi-host.exe"; Parameters: "uninstall --app my-app --purge"; Flags: runhidden; RunOnceId: "pi-uninstall"
+```
+
+Run these as the user, not as an elevated admin account, because the store is per user. If your installer
+runs elevated for all users, skip the `[Run]` step and let the first `connect` install per user.
+
+## 4. Uninstall
+
+`pi-host uninstall --app my-app --purge` removes your app's registration. If no other app is registered, it
+stops the host and deletes the models and runtime (about 4.4 GB). If other apps remain, it leaves everything.
+Without `--purge` it only unregisters.
+
+## 5. Updating
+
+Ship a new bundle with a higher `package_version` (`--version 0.2.0`). On the next `connect`, the store takes
+the newer `pi-host`, manifest, runtime and models. Older bundles never downgrade the store. A running host keeps
+its old version until it next starts; to switch at once, run `pi-host stop` from your updater.
+
+## 6. Licences
+
+The bundle contains third-party software and model weights. Ship `NOTICE.md` (the builder copies it into the
+bundle) and check the licences yourself before distributing:
+
+- **Gemma 4** model weights (Google) — see NOTICE.md and the model card.
+- **llama.cpp** (MIT).
+- **NVIDIA CUDA runtime** libraries (cuBLAS, cudart) — redistributable under NVIDIA's CUDA EULA, only in the CUDA runtime folder.
+- Multi-token-prediction head file from Unsloth's Gemma 4 GGUF repository.

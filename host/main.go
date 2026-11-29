@@ -1,0 +1,147 @@
+// pi-host: installs, starts and supervises the shared PackagedIntelligence model host
+// (a pinned llama-server running Gemma 4 E2B on 127.0.0.1) so that many apps can share one model.
+package main
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+	"time"
+)
+
+// Version of pi-host and of the package format it understands.
+const Version = "0.1.0"
+
+// APIVersion is the app-facing contract version written to host.json.
+const APIVersion = 1
+
+func usage() {
+	fmt.Fprint(os.Stderr, `pi-host `+Version+` - shared local model host for PackagedIntelligence
+
+Usage:
+  pi-host ensure   [--bundle DIR] [--app ID] [--fetch] [--timeout S] install from bundle if needed, start host, print host.json
+  pi-host install  --bundle DIR [--app ID]                         copy runtime/models from an app bundle into the shared store
+  pi-host fetch    [--bundle DIR]                                  download missing models listed in the package manifest
+  pi-host serve                                                    run the host in the foreground (normally started by ensure)
+  pi-host status                                                   print host.json and health
+  pi-host stop                                                     stop the running host
+  pi-host doctor                                                   show paths, devices and the backend that would be chosen
+  pi-host uninstall --app ID [--purge]                             unregister an app; --purge removes models/runtime if no app is left
+  pi-host version
+
+Environment:
+  PI_HOME      shared store (default %LOCALAPPDATA%\PackagedIntelligence)
+  PI_BACKEND   force backend: auto | cuda | vulkan | cpu
+`)
+}
+
+func main() {
+	if len(os.Args) < 2 {
+		usage()
+		os.Exit(2)
+	}
+	cmd, args := os.Args[1], os.Args[2:]
+	var err error
+	switch cmd {
+	case "ensure":
+		err = cmdEnsure(args)
+	case "install":
+		err = cmdInstall(args)
+	case "fetch":
+		err = cmdFetch(args)
+	case "serve":
+		err = cmdServe(args)
+	case "status":
+		err = cmdStatus()
+	case "stop":
+		err = cmdStop()
+	case "doctor":
+		err = cmdDoctor()
+	case "uninstall":
+		err = cmdUninstall(args)
+	case "version", "--version", "-v":
+		fmt.Println(Version)
+	case "help", "--help", "-h":
+		usage()
+	default:
+		usage()
+		os.Exit(2)
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "pi-host:", err)
+		os.Exit(1)
+	}
+}
+
+func cmdEnsure(args []string) error {
+	fs := flag.NewFlagSet("ensure", flag.ExitOnError)
+	bundle := fs.String("bundle", "", "app bundle directory (contains package.json)")
+	app := fs.String("app", "", "app id to register")
+	timeout := fs.Int("timeout", 180, "seconds to wait for the model to load")
+	fetch := fs.Bool("fetch", false, "download missing models instead of failing")
+	fs.Parse(args)
+	h, err := Ensure(*bundle, *app, time.Duration(*timeout)*time.Second, *fetch)
+	if err != nil {
+		return err
+	}
+	return printJSON(h)
+}
+
+func cmdInstall(args []string) error {
+	fs := flag.NewFlagSet("install", flag.ExitOnError)
+	bundle := fs.String("bundle", "", "app bundle directory (contains package.json)")
+	app := fs.String("app", "", "app id to register")
+	fs.Parse(args)
+	if *bundle == "" {
+		return fmt.Errorf("install needs --bundle")
+	}
+	return Install(*bundle, *app)
+}
+
+func cmdFetch(args []string) error {
+	fs := flag.NewFlagSet("fetch", flag.ExitOnError)
+	bundle := fs.String("bundle", "", "read the manifest from this bundle instead of the shared store")
+	fs.Parse(args)
+	return Fetch(*bundle)
+}
+
+func cmdServe(args []string) error {
+	fs := flag.NewFlagSet("serve", flag.ExitOnError)
+	fs.Parse(args)
+	return Serve()
+}
+
+func cmdStatus() error {
+	h, err := readHostFile()
+	if err != nil {
+		return fmt.Errorf("host not running (%v)", err)
+	}
+	st := map[string]any{"host": h, "healthy": healthy(h, 2*time.Second)}
+	return printJSON(st)
+}
+
+func cmdStop() error {
+	return Stop()
+}
+
+func cmdDoctor() error {
+	return Doctor()
+}
+
+func cmdUninstall(args []string) error {
+	fs := flag.NewFlagSet("uninstall", flag.ExitOnError)
+	app := fs.String("app", "", "app id")
+	purge := fs.Bool("purge", false, "remove models and runtime when no app is registered any more")
+	fs.Parse(args)
+	if *app == "" {
+		return fmt.Errorf("uninstall needs --app")
+	}
+	return Uninstall(*app, *purge)
+}
+
+func printJSON(v any) error {
+	enc := json.NewEncoder(os.Stdout)
+	enc.SetIndent("", "  ")
+	return enc.Encode(v)
+}

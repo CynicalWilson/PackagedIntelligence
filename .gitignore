@@ -1,4 +1,4 @@
-﻿# local caches and large binaries
+# local caches, test stores and large binaries
 .cache/
 .remember/
 .test-home/
@@ -11,4 +11,3 @@ bin/
 obj/
 *.egg-info/
 .venv/
-
