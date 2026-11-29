@@ -1,0 +1,14 @@
+﻿# local caches and large binaries
+.cache/
+.remember/
+.test-home/
+dist/
+*.gguf
+*.zip
+__pycache__/
+*.pyc
+bin/
+obj/
+*.egg-info/
+.venv/
+
