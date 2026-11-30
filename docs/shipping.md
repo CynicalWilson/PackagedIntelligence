@@ -30,12 +30,16 @@ URLs in `package.json` staying up (they point at Hugging Face).
 
 python tools\build_bundle.py --out dist\pi                       # full, with CUDA (downloads what it needs once)
 python tools\build_bundle.py --out dist\pi --backends vulkan,cpu # full, without CUDA
-python tools\build_bundle.py --out dist\pi --slim                # slim: models hashed but not copied
+python tools\build_bundle.py --out dist\pi --slim                # slim: models listed (pinned hashes) but not copied
+python tools\build_bundle.py --out dist\pi --download-backends cuda  # CUDA runtime downloaded from llama.cpp on NVIDIA PCs
+python tools\build_bundle.py --out dist\pi --public              # what the project releases: slim, no NVIDIA files
 # --model main=PATH --model draft=PATH uses model files you already have instead of downloading them
 ```
 
 With a slim bundle, connect with `fetch=True` (Python) / `fetch: true` (C#), or run `pi-host fetch` from your
-installer, and show the user that a 3.5 GB download is happening.
+installer, and show the user that a 3.5 GB download is happening. A bundle built with `--download-backends cuda`
+works the same way for the CUDA runtime: `pi-host fetch` downloads 0.66 GB from the llama.cpp release, only on PCs
+with an NVIDIA GPU, and until then NVIDIA cards use Vulkan.
 
 ## 2. Put the bundle in your app
 
@@ -88,7 +92,7 @@ its old version until it next starts; to switch at once, run `pi-host stop` from
 
 ## 6. Licences
 
-The bundle contains third-party software and model weights. Ship `NOTICE.md` (the builder copies it into the
+The bundle contains third-party software and model weights. Ship `NOTICE.md` and `LICENSES/` (the builder copies both into the
 bundle) and check the licences yourself before distributing:
 
 - **Gemma 4** model weights (Google) — see NOTICE.md and the model card.

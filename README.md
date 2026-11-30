@@ -91,12 +91,14 @@ If the app is not on Windows, stop and tell the user: this version cannot run th
 The bundle is a folder named `pi` that the app ships. It is **not in git** (it holds a 3.45 GB model). Get it one
 of two ways, then put it where step 2 says.
 
-**A. From the release (no toolchain needed).** Needs the GitHub CLI signed in with access to this repository.
+**A. From the release (no toolchain needed).** The release bundle is about 55 MB: pi-host, the Vulkan and CPU
+runtimes and the manifest. `fetch` adds the models and, on a PC with an NVIDIA GPU, the CUDA runtime from
+llama.cpp's release.
 
 ```powershell
-gh release download v0.1.2 -R CynicalWilson/PackagedIntelligence -p "pi-bundle-0.1.2-slim.zip"
-Expand-Archive pi-bundle-0.1.2-slim.zip -DestinationPath .     # creates .\pi
-.\pi\pi-host.exe fetch --bundle .\pi --to-bundle                 # downloads the models into pi\models (3.45 GB, verified)
+Invoke-WebRequest https://github.com/CynicalWilson/PackagedIntelligence/releases/latest/download/pi-bundle-windows-x64.zip -OutFile pi-bundle.zip
+Expand-Archive pi-bundle.zip -DestinationPath .                  # creates .\pi
+.\pi\pi-host.exe fetch --bundle .\pi --to-bundle                 # models (3.45 GB) + CUDA runtime if NVIDIA (0.66 GB), all verified
 ```
 
 **B. From source.** Needs Python 3.9+ and Go 1.22+.
@@ -107,7 +109,7 @@ cd PackagedIntelligence
 python tools\build_bundle.py --out dist\pi     # builds pi-host, downloads runtimes and models once, writes dist\pi
 ```
 
-Either way the result is a **full** bundle (about 4.4 GB, works offline): `pi-host.exe`, `package.json`,
+Either way the result is a **full** bundle (about 4.4 GB on an NVIDIA PC, 3.6 GB without CUDA; works offline): `pi-host.exe`, `package.json`,
 `NOTICE.md`, `runtime\llama-b12844\{cuda,vulkan,cpu}\`, `models\`. Never edit files inside it; `package.json`
 pins sizes and sha256 hashes. Add `pi/` to the target project's `.gitignore`.
 
@@ -245,8 +247,8 @@ More fixes: [docs/troubleshooting.md](docs/troubleshooting.md).
 - The installer copies the whole `pi` folder next to the app (Unity does this from StreamingAssets).
 - On uninstall, run `pi\pi-host.exe uninstall --app <app_id> --purge`. It removes the model only when no other
   app still uses it.
-- Ship `pi\NOTICE.md`. The bundle contains Gemma 4 weights, llama.cpp (MIT) and NVIDIA's CUDA runtime, which is
-  redistributable under conditions listed there.
+- Ship `pi\NOTICE.md` and `pi\LICENSES\`. The bundle contains Gemma 4 weights (Apache 2.0), llama.cpp (MIT) and,
+  if you filled it on an NVIDIA PC, NVIDIA's CUDA runtime, which is redistributable under conditions listed there.
 - Details, installer examples and slim bundles: [docs/shipping.md](docs/shipping.md).
 
 ### Done when
@@ -301,7 +303,7 @@ AGENTS.md, llms.txt   entry points for AI agents (both point to "For AI agents" 
 
 ## Status
 
-Version 0.1.2. Windows x64 only for now. The standard bundle includes the NVIDIA CUDA runtime; Vulkan and CPU are automatic fallbacks. Tested end to end on CUDA, Vulkan and CPU on one PC (RTX 4090).
+Version 0.1.2. Windows x64 only for now. Release bundles carry Vulkan and CPU and download the NVIDIA CUDA runtime from llama.cpp on NVIDIA PCs; backends fall back CUDA, Vulkan, CPU. Tested end to end on CUDA, Vulkan and CPU on one PC (RTX 4090).
 Not yet tested: AMD and Intel discrete GPUs, low-end laptops, Unity and Unreal projects (the C# SDK is built
 to drop into Unity, but no Unity project has run it yet). See [CHANGELOG.md](CHANGELOG.md).
 

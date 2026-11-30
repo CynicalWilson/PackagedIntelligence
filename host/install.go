@@ -114,7 +114,8 @@ func missingIn(p *Package, dir string) []ModelSpec {
 	return out
 }
 
-// Fetch downloads missing models over HTTPS (slim installers), verifying size and sha256.
+// Fetch downloads missing models over HTTPS (slim installers), verifying size and sha256, and any runtime the
+// manifest lists under runtime.downloads that is not installed yet (the CUDA runtime, only if an NVIDIA GPU is found).
 // With toBundle it fills the bundle's own models folder instead of the store, turning a slim bundle into a
 // full one that works offline.
 func Fetch(bundle string, toBundle bool) error {
@@ -145,6 +146,17 @@ func Fetch(bundle string, toBundle bool) error {
 				others = append(others, d)
 			}
 		}
+	}
+	// Runtimes the bundle does not carry (the CUDA runtime in public bundles).
+	rtDir, rtOthers := homePath("runtime", p.Runtime.ID), []string{}
+	if bundle != "" {
+		rtOthers = append(rtOthers, filepath.Join(bundle, "runtime", p.Runtime.ID))
+	}
+	if toBundle {
+		rtDir, rtOthers = filepath.Join(bundle, "runtime", p.Runtime.ID), []string{homePath("runtime", p.Runtime.ID)}
+	}
+	if err := fetchRuntimes(p, rtDir, rtOthers); err != nil {
+		return err
 	}
 	for _, m := range missingIn(p, dir) {
 		copied := false

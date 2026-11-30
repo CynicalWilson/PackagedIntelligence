@@ -7,6 +7,16 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 - Licence (Apache-2.0), CONTRIBUTING, Code of Conduct, SECURITY policy, issue and pull-request templates.
 - GitHub Actions CI: builds pi-host for Windows and Linux, runs Python unit tests on 3.9 and 3.13, builds the C# SDK.
 - Removed a one-off benchmark script with machine-specific paths.
+- Release bundles contain no NVIDIA files. `build_bundle.py --public` (or `--download-backends cuda`) lists the CUDA
+  runtime in `package.json` under `runtime.downloads`; `pi-host fetch` downloads it from the llama.cpp b12844 release,
+  verified by size and sha256, only on PCs with an NVIDIA GPU. The release download shrinks from 677 MB to about 55 MB.
+- The release zip has a fixed name, `pi-bundle-windows-x64.zip`, so `releases/latest/download/…` always works, and is
+  built by a GitHub Actions workflow on each `v*` tag.
+- `LICENSES/` holds the licence texts (Apache 2.0 for this project and Gemma 4, MIT for llama.cpp and nlohmann/json)
+  and is copied into every bundle with the runtime's own licence files. NOTICE.md states Gemma 4's Apache 2.0 licence.
+- `build_bundle.py` pins the llama.cpp archives and model files by size and sha256; a slim bundle no longer downloads
+  3.45 GB of models just to hash them.
+- pi-host has its first Go tests (runtime download, hash rejection, local copy, version order).
 
 ## 0.1.2 (2026-11-30)
 

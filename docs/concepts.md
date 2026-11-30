@@ -17,7 +17,7 @@ A bundle is a folder, usually called `pi`, that you copy next to your app:
 pi/
   pi-host.exe                         the host program (6.5 MB)
   package.json                        manifest: versions, files, sizes, sha256, download URLs, server settings
-  runtime/llama-b12844/cuda/          llama-server for NVIDIA GPUs (828 MB, in the standard bundle)
+  runtime/llama-b12844/cuda/          llama-server for NVIDIA GPUs (828 MB; downloaded by fetch on NVIDIA PCs)
   runtime/llama-b12844/vulkan/        llama-server for any GPU with Vulkan (95 MB)
   runtime/llama-b12844/cpu/           llama-server for CPU only (50 MB)
   models/gemma-4-E2B_q4_0-it.gguf     the model: Google's 4-bit QAT build (3.35 GB)
@@ -26,8 +26,10 @@ pi/
 ```
 
 A **full** bundle contains the models and works offline. A **slim** bundle leaves them out; the SDK downloads
-them on first run (`connect(fetch=True)`). The standard bundle includes the CUDA runtime. You can leave it out to save
-828 MB; NVIDIA cards then use Vulkan, about 25% slower. See [shipping.md](shipping.md).
+them on first run (`connect(fetch=True)`). A bundle you build yourself includes the CUDA runtime by default. You can leave
+it out to save 828 MB (NVIDIA cards then use Vulkan, about 25% slower), or list it as a download so that `pi-host fetch`
+gets it from llama.cpp's release on NVIDIA PCs only. The project's release bundles do the latter, so they contain
+no NVIDIA files. See [shipping.md](shipping.md).
 
 ## The shared store
 
