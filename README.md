@@ -9,6 +9,8 @@
 host program and client SDKs, so your app or game gets built-in language intelligence with no cloud, no API
 keys and nothing for the user to set up.
 
+![PackagedIntelligence in 30 seconds: NPC dialogue, one-pass decisions, schema-checked JSON and dates resolved in code](docs/media/demo.gif)
+
 Every app that uses it shares **one** copy of the model on the PC: installed once, loaded into graphics memory
 once, used by all of them.
 
