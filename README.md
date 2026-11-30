@@ -1,5 +1,10 @@
 # PackagedIntelligence
 
+[![CI](https://github.com/CynicalWilson/PackagedIntelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/CynicalWilson/PackagedIntelligence/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/CynicalWilson/PackagedIntelligence)](https://github.com/CynicalWilson/PackagedIntelligence/releases)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+![Platform: Windows x64](https://img.shields.io/badge/platform-Windows%20x64-lightgrey)
+
 **A local LLM that ships inside your app.** PackagedIntelligence bundles Google's Gemma 4 E2B with a small
 host program and client SDKs, so your app or game gets built-in language intelligence with no cloud, no API
 keys and nothing for the user to set up.
@@ -301,3 +306,11 @@ Not yet tested: AMD and Intel discrete GPUs, low-end laptops, Unity and Unreal p
 to drop into Unity, but no Unity project has run it yet). See [CHANGELOG.md](CHANGELOG.md).
 
 Third-party components and their licences: [NOTICE.md](NOTICE.md).
+
+## Contributing and licence
+
+Contributions are welcome: read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+Report security problems privately as described in [SECURITY.md](SECURITY.md).
+
+PackagedIntelligence is licensed under the [Apache License 2.0](LICENSE). The model weights, llama.cpp and the
+NVIDIA runtime in the bundle have their own licences: see [NOTICE.md](NOTICE.md).

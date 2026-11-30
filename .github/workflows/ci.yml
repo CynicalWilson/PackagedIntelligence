@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    name: pi-host (Go)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          cache: false
+      - name: Vet
+        working-directory: host
+        run: go vet ./...
+      - name: Test
+        working-directory: host
+        run: go test ./...
+      - name: Build for Windows x64
+        working-directory: host
+        run: GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o ../dist/pi-host.exe .
+      - name: Build for Linux x64
+        working-directory: host
+        run: go build -trimpath -o ../dist/pi-host .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pi-host-windows-x64
+          path: dist/pi-host.exe
+          retention-days: 14
+
+  python:
+    name: Python SDK ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Unit tests
+        run: python -m unittest discover tests -v
+      - name: Byte-compile SDK, examples, tools and tests
+        run: python -m compileall -q sdk/python examples tools tests
+      - name: Package builds
+        run: python -m pip wheel --no-deps -w dist sdk/python
+
+  csharp:
+    name: C# SDK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build SDK (netstandard2.1 + net8.0)
+        run: dotnet build sdk/csharp/PackagedIntelligence -c Release
+      - name: Build demo and shopkeeper example
+        run: |
+          dotnet build sdk/csharp/Demo -c Release
+          dotnet build examples/08-csharp-shopkeeper -c Release

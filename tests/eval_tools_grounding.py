@@ -2,7 +2,7 @@
 twice through the SDK: grounding off (today's date only in the system prompt, as in the benchmark)
 and grounding on (SDK rewrites relative dates/times). Needs the bench folder for the data and scorer.
 
-    python tests/eval_tools_grounding.py --bench C:/Users/max_w/bundled-llm-bench/gemma
+    python tests/eval_tools_grounding.py --bench path/to/bundled-llm-bench/gemma
 """
 import argparse, json, os, re, sys
 from datetime import datetime
