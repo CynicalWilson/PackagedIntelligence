@@ -18,6 +18,7 @@ Fixes from building two apps on the package using only its docs (a text mystery 
   everywhere, `LinkBase` for bundles outside a .NET project, sharing one bundle across dev projects, first
   connect 10-20 s, slim bundle size, `choose()` pitfalls.
 - SDK versions aligned to 0.1.2.
+- Release `v0.1.2` replaces the slim bundle download (README step 1A).
 
 ## 0.1.1 (2026-11-30)
 
@@ -34,7 +35,7 @@ Fixes from building two apps on the package using only its docs (a text mystery 
 - `examples/`: eight tested recipes (NPC dialogue, NPC decisions, quest generator, invoice extraction, document
   Q&A, assistant with tool calls, support triage, C#/Unity shopkeeper), each with a README of pitfalls found in
   testing, and `examples/run_all.py`.
-- Release `v0.1.1` carries a slim bundle (pi-host + runtimes, no models).
+- Release `v0.1.1` carried a slim bundle (pi-host + runtimes, no models).
 
 ## 0.1.0 (2026-11-29)
 

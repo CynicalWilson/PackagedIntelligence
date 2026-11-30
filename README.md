@@ -89,8 +89,8 @@ of two ways, then put it where step 2 says.
 **A. From the release (no toolchain needed).** Needs the GitHub CLI signed in with access to this repository.
 
 ```powershell
-gh release download v0.1.1 -R CynicalWilson/PackagedIntelligence -p "pi-bundle-0.1.1-slim.zip"
-Expand-Archive pi-bundle-0.1.1-slim.zip -DestinationPath .     # creates .\pi
+gh release download v0.1.2 -R CynicalWilson/PackagedIntelligence -p "pi-bundle-0.1.2-slim.zip"
+Expand-Archive pi-bundle-0.1.2-slim.zip -DestinationPath .     # creates .\pi
 .\pi\pi-host.exe fetch --bundle .\pi --to-bundle                 # downloads the models into pi\models (3.45 GB, verified)
 ```
 
