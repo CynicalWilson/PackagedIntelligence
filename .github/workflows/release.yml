@@ -42,7 +42,7 @@ jobs:
           python -m zipfile -c pi-bundle-windows-x64.zip pi
           sha256sum pi-bundle-windows-x64.zip > SHA256SUMS
           cat SHA256SUMS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: pi-bundle-windows-x64
           path: |
