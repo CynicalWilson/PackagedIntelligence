@@ -16,6 +16,9 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
   and is copied into every bundle with the runtime's own licence files. NOTICE.md states Gemma 4's Apache 2.0 licence.
 - `build_bundle.py` pins the llama.cpp archives and model files by size and sha256; a slim bundle no longer downloads
   3.45 GB of models just to hash them.
+- `pi-host fetch --from DIR` installs models and runtime archives you downloaded yourself (offline PCs, mirrors);
+  `--cuda` gets the CUDA runtime on a build machine without an NVIDIA GPU. New page `docs/cuda.md`: why CUDA is not
+  in the release, and every way to get it.
 - pi-host has its first Go tests (runtime download, hash rejection, local copy, version order).
 
 ## 0.1.2 (2026-11-30)

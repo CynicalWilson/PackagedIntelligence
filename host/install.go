@@ -118,7 +118,13 @@ func missingIn(p *Package, dir string) []ModelSpec {
 // manifest lists under runtime.downloads that is not installed yet (the CUDA runtime, only if an NVIDIA GPU is found).
 // With toBundle it fills the bundle's own models folder instead of the store, turning a slim bundle into a
 // full one that works offline.
-func Fetch(bundle string, toBundle bool) error {
+// FetchOptions are the manual paths for offline or locked-down PCs.
+type FetchOptions struct {
+	From      string // folder with already-downloaded files (model .gguf files, llama.cpp release zips); checked first
+	ForceCUDA bool   // fetch the CUDA runtime even when no NVIDIA GPU is detected (building a bundle for other PCs)
+}
+
+func Fetch(bundle string, toBundle bool, opt FetchOptions) error {
 	src := Home()
 	if bundle != "" {
 		src = bundle
@@ -139,6 +145,9 @@ func Fetch(bundle string, toBundle bool) error {
 	if bundle != "" {
 		cands = append(cands, filepath.Join(bundle, "models"))
 	}
+	if opt.From != "" {
+		cands = append([]string{opt.From}, cands...)
+	}
 	var others []string
 	for _, d := range cands {
 		if a, _ := filepath.Abs(d); a != "" {
@@ -155,7 +164,7 @@ func Fetch(bundle string, toBundle bool) error {
 	if toBundle {
 		rtDir, rtOthers = filepath.Join(bundle, "runtime", p.Runtime.ID), []string{homePath("runtime", p.Runtime.ID)}
 	}
-	if err := fetchRuntimes(p, rtDir, rtOthers); err != nil {
+	if err := fetchRuntimes(p, rtDir, rtOthers, opt); err != nil {
 		return err
 	}
 	for _, m := range missingIn(p, dir) {

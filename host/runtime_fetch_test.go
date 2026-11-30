@@ -72,7 +72,7 @@ func TestFetchRuntimesDownloadsVerifiesAndFilters(t *testing.T) {
 	rt := filepath.Join(t.TempDir(), "runtime", "llama-test")
 	p := &Package{Runtime: RuntimeSpec{ID: "llama-test", Backends: []string{"cuda", "cpu"},
 		Downloads: map[string][]RuntimeDownload{"cuda": {dl(srv, "a.zip", server), dl(srv, "b.zip", runtime)}}}}
-	if err := fetchRuntimes(p, rt, nil); err != nil {
+	if err := fetchRuntimes(p, rt, nil, FetchOptions{}); err != nil {
 		t.Fatal(err)
 	}
 	for _, f := range []string{exeName("llama-server"), "ggml-cuda.dll", "cudart64_13.dll", "LICENSE-x"} {
@@ -88,7 +88,7 @@ func TestFetchRuntimesDownloadsVerifiesAndFilters(t *testing.T) {
 	}
 	// Second run: already installed, no download (the server is gone).
 	srv.Close()
-	if err := fetchRuntimes(p, rt, nil); err != nil {
+	if err := fetchRuntimes(p, rt, nil, FetchOptions{}); err != nil {
 		t.Fatalf("second fetch should be a no-op: %v", err)
 	}
 }
@@ -102,7 +102,7 @@ func TestFetchRuntimesRejectsBadHash(t *testing.T) {
 	rt := filepath.Join(t.TempDir(), "rt")
 	p := &Package{Runtime: RuntimeSpec{ID: "x", Backends: []string{"cuda"},
 		Downloads: map[string][]RuntimeDownload{"cuda": {bad}}}}
-	if err := fetchRuntimes(p, rt, nil); err == nil {
+	if err := fetchRuntimes(p, rt, nil, FetchOptions{}); err == nil {
 		t.Fatal("expected a sha256 error")
 	}
 	if exists(filepath.Join(rt, "cuda")) || exists(filepath.Join(rt, "cuda.installing")) {
@@ -118,7 +118,7 @@ func TestFetchRuntimesCopiesLocalFirst(t *testing.T) {
 	rt := filepath.Join(t.TempDir(), "bundle-rt")
 	p := &Package{Runtime: RuntimeSpec{ID: "x", Backends: []string{"cuda"},
 		Downloads: map[string][]RuntimeDownload{"cuda": {{URL: "http://127.0.0.1:1/unreachable.zip", Size: 1}}}}}
-	if err := fetchRuntimes(p, rt, []string{other}); err != nil {
+	if err := fetchRuntimes(p, rt, []string{other}, FetchOptions{}); err != nil {
 		t.Fatal(err)
 	}
 	if !exists(filepath.Join(rt, "cuda", exeName("llama-server"))) {
@@ -135,5 +135,26 @@ func TestCompareVersions(t *testing.T) {
 		if got := compareVersions(c.a, c.b); (got > 0) != (c.want > 0) || (got < 0) != (c.want < 0) {
 			t.Errorf("compareVersions(%s, %s) = %d, want sign of %d", c.a, c.b, got, c.want)
 		}
+	}
+}
+
+func TestFetchRuntimesFromFolder(t *testing.T) {
+	t.Setenv("PI_HOME", t.TempDir())
+	server := testZip(t, map[string]string{"llama-server.exe": "srv", exeName("llama-server"): "srv", "ggml-cuda.dll": "g"})
+	from := t.TempDir()
+	os.WriteFile(filepath.Join(from, "a.zip"), server, 0o644)
+	d := RuntimeDownload{URL: "http://127.0.0.1:1/a.zip", Size: int64(len(server))}
+	h := sha256.Sum256(server)
+	d.SHA256 = hex.EncodeToString(h[:])
+	rt := filepath.Join(t.TempDir(), "rt")
+	p := &Package{Runtime: RuntimeSpec{ID: "x", Backends: []string{"cuda"}, Downloads: map[string][]RuntimeDownload{"cuda": {d}}}}
+	if err := fetchRuntimes(p, rt, nil, FetchOptions{From: from}); err != nil {
+		t.Fatal(err)
+	}
+	if !exists(filepath.Join(rt, "cuda", "ggml-cuda.dll")) {
+		t.Error("runtime was not installed from the --from folder")
+	}
+	if !exists(filepath.Join(from, "a.zip")) {
+		t.Error("the user's own zip must not be removed")
 	}
 }

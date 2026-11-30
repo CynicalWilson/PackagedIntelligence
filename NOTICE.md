@@ -17,7 +17,7 @@ builder copies into every bundle. Check each licence before you distribute an ap
 **Bundles published by this project contain no NVIDIA files.** They are built with `--public`: the manifest lists
 the CUDA runtime as a download, and `pi-host fetch` downloads it from the
 [llama.cpp b12844 release](https://github.com/ggml-org/llama.cpp/releases/tag/b12844) (pinned by size and sha256)
-only on PCs with an NVIDIA GPU. The conditions below apply to you when you build or fill a bundle that contains
+only on PCs with an NVIDIA GPU. [docs/cuda.md](docs/cuda.md) lists every way to get it, including offline. The conditions below apply to you when you build or fill a bundle that contains
 the CUDA runtime (`build_bundle.py` without `--public`, or `pi-host fetch --to-bundle` on an NVIDIA PC) and ship it
 in your app.
 

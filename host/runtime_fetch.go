@@ -34,7 +34,7 @@ func keepRuntimeFile(name string) bool {
 // fetchRuntimes makes sure every backend that the manifest lists with downloads is present in rt
 // (runtime/<id>/ of the store or of a bundle). It copies from another local copy first, then downloads,
 // verifying size and sha256 of every archive before extracting it.
-func fetchRuntimes(p *Package, rt string, others []string) error {
+func fetchRuntimes(p *Package, rt string, others []string, opt FetchOptions) error {
 	for _, be := range p.Runtime.Backends {
 		dls := p.Runtime.Downloads[be]
 		dst := filepath.Join(rt, be)
@@ -56,18 +56,18 @@ func fetchRuntimes(p *Package, rt string, others []string) error {
 		if copied {
 			continue
 		}
-		if be == "cuda" && !nvidiaPresent(rt, others) {
-			fmt.Fprintln(os.Stderr, "no NVIDIA GPU found: skipping the CUDA runtime download (Vulkan and CPU are used)")
+		if be == "cuda" && !opt.ForceCUDA && !haveLocal(dls, opt.From) && !nvidiaPresent(rt, others) {
+			fmt.Fprintln(os.Stderr, "no NVIDIA GPU found: skipping the CUDA runtime (Vulkan and CPU are used; --cuda fetches it anyway)")
 			continue
 		}
-		if err := downloadRuntime(be, dls, dst); err != nil {
+		if err := downloadRuntime(be, dls, dst, opt.From); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func downloadRuntime(be string, dls []RuntimeDownload, dst string) error {
+func downloadRuntime(be string, dls []RuntimeDownload, dst, from string) error {
 	tmp := dst + ".installing"
 	os.RemoveAll(tmp)
 	if err := os.MkdirAll(tmp, 0o755); err != nil {
@@ -75,9 +75,22 @@ func downloadRuntime(be string, dls []RuntimeDownload, dst string) error {
 	}
 	for _, d := range dls {
 		name := path.Base(d.URL)
+		zipPath := filepath.Join(tmp, name+".download")
+		if local := filepath.Join(from, name); from != "" && fileSize(local) == d.Size {
+			fmt.Fprintf(os.Stderr, "using %s (verifying sha256)\n", local)
+			err := copyFileVerified(local, zipPath, d.Size, d.SHA256)
+			if err == nil {
+				err = extractRuntime(zipPath, tmp)
+			}
+			os.Remove(zipPath)
+			if err != nil {
+				os.RemoveAll(tmp)
+				return fmt.Errorf("%s runtime from %s: %w", be, local, err)
+			}
+			continue
+		}
 		fmt.Fprintf(os.Stderr, "downloading %s runtime: %s (%.0f MB)\n", be, name, float64(d.Size)/1e6)
 		logf("fetch: %s", d.URL)
-		zipPath := filepath.Join(tmp, name+".download")
 		resp, err := http.Get(d.URL)
 		if err != nil {
 			os.RemoveAll(tmp)
@@ -132,6 +145,19 @@ func extractRuntime(zipPath, dir string) error {
 		}
 	}
 	return nil
+}
+
+// haveLocal reports whether every archive is in the --from folder with the right size.
+func haveLocal(dls []RuntimeDownload, from string) bool {
+	if from == "" {
+		return false
+	}
+	for _, d := range dls {
+		if fileSize(filepath.Join(from, path.Base(d.URL))) != d.Size {
+			return false
+		}
+	}
+	return true
 }
 
 func installTree(src, dst string) error {

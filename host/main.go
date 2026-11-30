@@ -22,7 +22,7 @@ func usage() {
 Usage:
   pi-host ensure   [--bundle DIR] [--app ID] [--fetch] [--timeout S] install from bundle if needed, start host, print host.json
   pi-host install  --bundle DIR [--app ID]                         copy runtime/models from an app bundle into the shared store
-  pi-host fetch    [--bundle DIR] [--to-bundle]                    download missing models (and the CUDA runtime if the bundle left it out)
+  pi-host fetch    [--bundle DIR] [--to-bundle] [--from DIR] [--cuda]   download missing models (and the CUDA runtime if the bundle left it out)
   pi-host serve                                                    run the host in the foreground (normally started by ensure)
   pi-host status   [--show-token]                                  print host.json (token hidden) and health
   pi-host stop                                                     stop the running host
@@ -103,8 +103,10 @@ func cmdFetch(args []string) error {
 	fs := flag.NewFlagSet("fetch", flag.ExitOnError)
 	bundle := fs.String("bundle", "", "read the manifest from this bundle instead of the shared store")
 	toBundle := fs.Bool("to-bundle", false, "save into the bundle instead of the shared store (makes a slim bundle full)")
+	from := fs.String("from", "", "folder with files you downloaded yourself (model .gguf files, llama.cpp release zips); used before any download")
+	cuda := fs.Bool("cuda", false, "get the CUDA runtime even if this PC has no NVIDIA GPU (building a bundle for other PCs)")
 	fs.Parse(args)
-	return Fetch(*bundle, *toBundle)
+	return Fetch(*bundle, *toBundle, FetchOptions{From: *from, ForceCUDA: *cuda})
 }
 
 func cmdServe(args []string) error {

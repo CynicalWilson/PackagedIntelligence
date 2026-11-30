@@ -11,7 +11,8 @@ Then read `logs\host.log` and `logs\server.log` in the store.
 | `model … is not installed` | slim bundle, no download yet | connect with `fetch=True` or run `pi-host fetch` |
 | `sha256 mismatch` while installing | corrupt or wrong model file in the bundle | rebuild the bundle; the bad copy was not kept |
 | Backend is `cpu` on a gaming PC | another program held the GPU when the host started (`doctor` shows free memory), or no GPU runtime in the bundle | close it, then `pi-host stop` and connect again; or ship the Vulkan/CUDA runtime |
-| Backend is `vulkan` on NVIDIA | the bundle has no CUDA runtime | build with `--backends cuda,vulkan,cpu` |
+| Backend is `vulkan` on NVIDIA | the CUDA runtime is not installed yet (release bundles leave it out), or the NVIDIA driver is older than 580 | run `pi-host fetch` (offline: `--from <folder>`), then `pi-host stop`; update the driver. See [cuda.md](cuda.md) |
+| `fetch` says "no NVIDIA GPU found" on a build machine | you are preparing a bundle for other PCs | add `--cuda` |
 | First reply after a break takes ~1.5 s | the model went to sleep after 5 idle minutes | call `warm()` when a scene loads, or set `sleep_idle_seconds: -1` |
 | `host did not become ready` | the server crashed while loading | read `logs\server.log`; try `PI_BACKEND=cpu` to rule out the GPU driver |
 | Requests fail right after an update | an old host is still running | `pi-host stop`; the next connect starts the new version |

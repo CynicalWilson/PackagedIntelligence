@@ -39,7 +39,8 @@ python tools\build_bundle.py --out dist\pi --public              # what the proj
 With a slim bundle, connect with `fetch=True` (Python) / `fetch: true` (C#), or run `pi-host fetch` from your
 installer, and show the user that a 3.5 GB download is happening. A bundle built with `--download-backends cuda`
 works the same way for the CUDA runtime: `pi-host fetch` downloads 0.66 GB from the llama.cpp release, only on PCs
-with an NVIDIA GPU, and until then NVIDIA cards use Vulkan.
+with an NVIDIA GPU, and until then NVIDIA cards use Vulkan. All the options (automatic, offline with `--from`, inside
+your installer, or none) are in [cuda.md](cuda.md).
 
 ## 2. Put the bundle in your app
 

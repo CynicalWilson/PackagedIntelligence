@@ -95,7 +95,8 @@ of two ways, then put it where step 2 says.
 
 **A. From the release (no toolchain needed).** The release bundle is about 55 MB: pi-host, the Vulkan and CPU
 runtimes and the manifest. `fetch` adds the models and, on a PC with an NVIDIA GPU, the CUDA runtime from
-llama.cpp's release.
+llama.cpp's release. NVIDIA's files are not in the release itself: [docs/cuda.md](docs/cuda.md) explains why, and
+how to get them offline or ship them inside your app.
 
 ```powershell
 Invoke-WebRequest https://github.com/CynicalWilson/PackagedIntelligence/releases/latest/download/pi-bundle-windows-x64.zip -OutFile pi-bundle.zip
@@ -286,6 +287,7 @@ Details and method: [docs/performance.md](docs/performance.md).
 | [Shipping your app](docs/shipping.md) | build the bundle, choose full or slim, write the installer, uninstall cleanly |
 | [Python reference](docs/reference-python.md) · [C# reference](docs/reference-csharp.md) | look up every function and option |
 | [pi-host reference](docs/pi-host.md) | CLI commands, `package.json`, `host.json`, environment variables, logs |
+| [NVIDIA CUDA runtime](docs/cuda.md) | understand why CUDA is not in the release and get it automatically, offline or inside your app |
 | [Performance](docs/performance.md) | see the numbers and tune for your hardware |
 | [Troubleshooting](docs/troubleshooting.md) | fix "host not found", slow replies, CPU fallback and more |
 | [Building and testing](docs/building.md) | build pi-host, the bundle and the SDKs, and run the tests |
