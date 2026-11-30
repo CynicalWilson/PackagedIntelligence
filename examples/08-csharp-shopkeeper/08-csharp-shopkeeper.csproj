@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <Nullable>disable</Nullable>
+    <RootNamespace>Examples.Shopkeeper</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The Unity script needs UnityEngine; it is here to read and copy, not to build. -->
+    <Compile Remove="Unity\**" />
+    <None Include="Unity\**" />
+    <ProjectReference Include="..\..\sdk\csharp\PackagedIntelligence\PackagedIntelligence.csproj" />
+  </ItemGroup>
+</Project>

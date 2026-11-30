@@ -3,7 +3,9 @@
     python tools/build_bundle.py --out dist/pi --backends vulkan,cpu,cuda \
         --model main=path/to/gemma-4-E2B_q4_0-it.gguf --model draft=path/to/mtp-gemma-4-E2B-it.gguf
 
-Runtimes are downloaded from the pinned llama.cpp release into .cache/ if not there yet.
+Runtimes are downloaded from the pinned llama.cpp release into .cache/ if not there yet. Models not given with
+--model are downloaded from Hugging Face into .cache/models/ (3.45 GB, once). pi-host is built with Go if
+dist/pi-host.exe is missing. So with Go and Python installed, `python tools/build_bundle.py` alone is enough.
 --slim leaves the models out (the SDK's connect(fetch=True) downloads them on first run).
 Standard library only.
 """
@@ -44,6 +46,34 @@ def runtime_dir(backend):
     return d
 
 
+def model_file(role):
+    """Download a model into .cache/models once and return its path."""
+    _, fname, url = MODELS[role]
+    d = ROOT / ".cache" / "models"
+    d.mkdir(parents=True, exist_ok=True)
+    p = d / fname
+    if p.exists():
+        return p
+    print(f"downloading {fname} from {url}", flush=True)
+    part = p.with_suffix(".part")
+    with urllib.request.urlopen(url, timeout=1200) as r, open(part, "wb") as f:
+        shutil.copyfileobj(r, f, 1 << 22)
+    part.replace(p)
+    return p
+
+
+def build_host(dst):
+    """Cross-compile pi-host for Windows x64 (needs Go 1.22+)."""
+    go = shutil.which("go")
+    if not go:
+        sys.exit(f"pi-host not found at {dst} and Go is not installed; install Go 1.22+ or pass --pi-host")
+    print("building pi-host", flush=True)
+    env = dict(os.environ, GOOS="windows", GOARCH="amd64", CGO_ENABLED="0")
+    import subprocess
+    subprocess.run([go, "build", "-trimpath", "-ldflags", "-s -w", "-o", str(dst), "."], cwd=ROOT / "host",
+                   env=env, check=True)
+
+
 def sha256(path):
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -80,11 +110,7 @@ def main():
     paths = dict(m.split("=", 1) for m in a.model)
     models = []
     for role, (mid, fname, url) in MODELS.items():
-        p = paths.get(role)
-        if not p:
-            print(f"warning: no {role} model given, skipping", file=sys.stderr)
-            continue
-        p = Path(p)
+        p = Path(paths[role]) if role in paths else model_file(role)
         print(f"hashing {p.name}", flush=True)
         models.append({"id": mid, "role": role, "file": fname, "size": p.stat().st_size, "sha256": sha256(p), "url": url})
         if not a.slim:
@@ -92,7 +118,7 @@ def main():
 
     host = Path(a.pi_host)
     if not host.exists():
-        sys.exit(f"pi-host not found at {host}; build it first (see docs/building.md)")
+        build_host(host)
     shutil.copy2(host, out / "pi-host.exe")
 
     pkg = {"package_version": a.version, "api": 1, "runtime": {"id": RUNTIME_ID, "backends": backends},

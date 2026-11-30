@@ -190,7 +190,7 @@ func Ensure(bundle, app string, timeout time.Duration, fetch bool) (*HostInfo, e
 		if !fetch {
 			return nil, fmt.Errorf("model %s is not installed; run 'pi-host fetch' or ensure with --fetch", miss[0].File)
 		}
-		if err := Fetch(""); err != nil {
+		if err := Fetch("", false); err != nil {
 			return nil, err
 		}
 	}

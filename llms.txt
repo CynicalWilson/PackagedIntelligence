@@ -1,0 +1,44 @@
+# PackagedIntelligence
+
+> A local LLM (Google Gemma 4 E2B, 4-bit QAT, with a multi-token-prediction speed head) that ships inside
+> Windows apps and games. A shared host program, pi-host, runs a pinned llama.cpp server on 127.0.0.1 and picks
+> CUDA, Vulkan or CPU by itself. Python and C# SDKs (no dependencies) add schema-enforced JSON, one-pass
+> decisions with probabilities, document answers with an evidence check, function calling, and relative-date
+> resolution. Any other language uses the HTTP API. Windows x64 only.
+
+Agents integrating it into another project: start with the README section "For AI agents"; it is self-contained.
+Rule of thumb: let the model do language; let code do arithmetic, dates and formats.
+
+## Start here
+
+- [README: For AI agents](README.md#for-ai-agents): integration steps per stack, function choice, usage rules, verification, shipping
+- [AGENTS.md](AGENTS.md): short entry point, and rules for changing this repository
+
+## Examples
+
+- [Examples index](examples/README.md): tested recipes with goal, calls, pattern and pitfalls each
+- [NPC dialogue](examples/01-npc-dialogue/README.md), [NPC decisions](examples/02-npc-decisions/README.md), [Quest generator](examples/03-quest-generator/README.md)
+- [Invoice extraction](examples/04-invoice-extraction/README.md), [Document Q&A](examples/05-document-qa/README.md), [Assistant with tools](examples/06-assistant-tools/README.md), [Support triage](examples/07-support-triage/README.md)
+- [Shopkeeper in C# / Unity](examples/08-csharp-shopkeeper/README.md)
+
+## Integrate
+
+- [Quickstart: Python](docs/quickstart-python.md)
+- [Quickstart: C# and Unity](docs/quickstart-csharp.md)
+- [HTTP API](docs/http-api.md): C++, Unreal, Godot, Rust, JavaScript and anything else
+- [Shipping your app](docs/shipping.md): bundle, installer, uninstall, licences
+
+## Use
+
+- [Using Gemma well](docs/prompting-gemma.md): measured strengths and weaknesses, patterns
+- [Python reference](docs/reference-python.md)
+- [C# reference](docs/reference-csharp.md)
+
+## Optional
+
+- [Concepts](docs/concepts.md): host, shared store, bundles, backend choice
+- [pi-host reference](docs/pi-host.md): CLI, package.json, host.json, environment variables, logs
+- [Troubleshooting](docs/troubleshooting.md)
+- [Performance](docs/performance.md)
+- [Building and testing](docs/building.md)
+- [Third-party notices](NOTICE.md)

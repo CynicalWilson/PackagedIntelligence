@@ -33,6 +33,10 @@ python tools\build_bundle.py --out dist\pi --version 0.1.1 --backends cuda,vulka
   --model main=path\to\gemma-4-E2B_q4_0-it.gguf --model draft=path\to\mtp-gemma-4-E2B-it.gguf
 ```
 
+`--model` is optional: without it the models are downloaded from Hugging Face into `.cache\models\` once
+(3.45 GB). If `dist\pi-host.exe` is missing, the script builds it with Go. So `python tools\build_bundle.py`
+on its own produces a full bundle in `dist\pi`.
+
 Runtimes are downloaded from the pinned llama.cpp release (b12844) into `.cache\runtime\` once. Only
 `llama-server.exe` and the DLLs it needs are copied into the bundle.
 

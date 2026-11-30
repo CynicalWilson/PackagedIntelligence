@@ -22,7 +22,7 @@ func usage() {
 Usage:
   pi-host ensure   [--bundle DIR] [--app ID] [--fetch] [--timeout S] install from bundle if needed, start host, print host.json
   pi-host install  --bundle DIR [--app ID]                         copy runtime/models from an app bundle into the shared store
-  pi-host fetch    [--bundle DIR]                                  download missing models listed in the package manifest
+  pi-host fetch    [--bundle DIR] [--to-bundle]                    download missing models listed in the package manifest
   pi-host serve                                                    run the host in the foreground (normally started by ensure)
   pi-host status                                                   print host.json and health
   pi-host stop                                                     stop the running host
@@ -102,8 +102,9 @@ func cmdInstall(args []string) error {
 func cmdFetch(args []string) error {
 	fs := flag.NewFlagSet("fetch", flag.ExitOnError)
 	bundle := fs.String("bundle", "", "read the manifest from this bundle instead of the shared store")
+	toBundle := fs.Bool("to-bundle", false, "save the models into the bundle's models folder (makes a slim bundle full)")
 	fs.Parse(args)
-	return Fetch(*bundle)
+	return Fetch(*bundle, *toBundle)
 }
 
 func cmdServe(args []string) error {

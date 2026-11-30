@@ -98,11 +98,15 @@ func Install(bundle, app string) error {
 	return nil
 }
 
-// missingModels lists models from the store manifest that are not present with the right size.
+// missingModels lists models from the manifest that are not present in the store with the right size.
 func missingModels(p *Package) []ModelSpec {
+	return missingIn(p, homePath("models"))
+}
+
+func missingIn(p *Package, dir string) []ModelSpec {
 	var out []ModelSpec
 	for _, m := range p.Models {
-		if fileSize(homePath("models", m.File)) != m.Size {
+		if fileSize(filepath.Join(dir, m.File)) != m.Size {
 			out = append(out, m)
 		}
 	}
@@ -110,7 +114,9 @@ func missingModels(p *Package) []ModelSpec {
 }
 
 // Fetch downloads missing models over HTTPS (slim installers), verifying size and sha256.
-func Fetch(bundle string) error {
+// With toBundle it fills the bundle's own models folder instead of the store, turning a slim bundle into a
+// full one that works offline.
+func Fetch(bundle string, toBundle bool) error {
 	src := Home()
 	if bundle != "" {
 		src = bundle
@@ -119,7 +125,14 @@ func Fetch(bundle string) error {
 	if err != nil {
 		return errNotInstalled
 	}
-	for _, m := range missingModels(p) {
+	dir := homePath("models")
+	if toBundle {
+		if bundle == "" {
+			return fmt.Errorf("--to-bundle needs --bundle")
+		}
+		dir = filepath.Join(bundle, "models")
+	}
+	for _, m := range missingIn(p, dir) {
 		if m.URL == "" {
 			return fmt.Errorf("model %s is missing and has no download url", m.File)
 		}
@@ -133,7 +146,7 @@ func Fetch(bundle string) error {
 			resp.Body.Close()
 			return fmt.Errorf("download %s: HTTP %d", m.File, resp.StatusCode)
 		}
-		err = writeVerified(resp.Body, homePath("models", m.File), m.Size, m.SHA256)
+		err = writeVerified(resp.Body, filepath.Join(dir, m.File), m.Size, m.SHA256)
 		resp.Body.Close()
 		if err != nil {
 			return err

@@ -8,7 +8,7 @@
 | --- | --- |
 | `ensure [--bundle DIR] [--app ID] [--fetch] [--timeout S]` | Install from the bundle if needed, register the app, start the host if it is not running, wait until the model is loaded, print host.json. Exit 0 = ready. |
 | `install --bundle DIR [--app ID]` | Only the install and registration part (for installers). |
-| `fetch [--bundle DIR]` | Download missing models listed in the manifest, verifying size and sha256. |
+| `fetch [--bundle DIR] [--to-bundle]` | Download missing models listed in the manifest, verifying size and sha256. With `--to-bundle`, save them into the bundle's `models` folder, which turns a slim bundle into a full offline one. |
 | `serve` | Run the host in the foreground. Started by `ensure`; useful for debugging. |
 | `status` | Print host.json and whether it answers. |
 | `stop` | Stop the host and the model server. |
