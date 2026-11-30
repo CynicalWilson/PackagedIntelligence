@@ -2,7 +2,7 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/) (0.x: anything may change).
 
-## Unreleased
+## 0.1.3 (2026-11-30)
 
 - Licence (Apache-2.0), CONTRIBUTING, Code of Conduct, SECURITY policy, issue and pull-request templates.
 - GitHub Actions CI: builds pi-host for Windows and Linux, runs Python unit tests on 3.9 and 3.13, builds the C# SDK.

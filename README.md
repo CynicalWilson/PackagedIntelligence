@@ -307,7 +307,7 @@ AGENTS.md, llms.txt   entry points for AI agents (both point to "For AI agents" 
 
 ## Status
 
-Version 0.1.2. Windows x64 only for now. Release bundles carry Vulkan and CPU and download the NVIDIA CUDA runtime from llama.cpp on NVIDIA PCs; backends fall back CUDA, Vulkan, CPU. Tested end to end on CUDA, Vulkan and CPU on one PC (RTX 4090).
+Version 0.1.3. Windows x64 only for now. Release bundles carry Vulkan and CPU and download the NVIDIA CUDA runtime from llama.cpp on NVIDIA PCs; backends fall back CUDA, Vulkan, CPU. Tested end to end on CUDA, Vulkan and CPU on one PC (RTX 4090).
 Not yet tested: AMD and Intel discrete GPUs, low-end laptops, Unity and Unreal projects (the C# SDK is built
 to drop into Unity, but no Unity project has run it yet). See [CHANGELOG.md](CHANGELOG.md).
 
