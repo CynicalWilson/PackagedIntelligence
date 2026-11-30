@@ -17,7 +17,7 @@ A bundle is a folder, usually called `pi`, that you copy next to your app:
 pi/
   pi-host.exe                         the host program (6.5 MB)
   package.json                        manifest: versions, files, sizes, sha256, download URLs, server settings
-  runtime/llama-b12844/cuda/          llama-server for NVIDIA GPUs (828 MB, optional)
+  runtime/llama-b12844/cuda/          llama-server for NVIDIA GPUs (828 MB, in the standard bundle)
   runtime/llama-b12844/vulkan/        llama-server for any GPU with Vulkan (95 MB)
   runtime/llama-b12844/cpu/           llama-server for CPU only (50 MB)
   models/gemma-4-E2B_q4_0-it.gguf     the model: Google's 4-bit QAT build (3.35 GB)
@@ -26,8 +26,8 @@ pi/
 ```
 
 A **full** bundle contains the models and works offline. A **slim** bundle leaves them out; the SDK downloads
-them on first run (`connect(fetch=True)`). You can leave out the CUDA runtime to save 828 MB; NVIDIA cards then
-use Vulkan, about 25% slower. See [shipping.md](shipping.md).
+them on first run (`connect(fetch=True)`). The standard bundle includes the CUDA runtime. You can leave it out to save
+828 MB; NVIDIA cards then use Vulkan, about 25% slower. See [shipping.md](shipping.md).
 
 ## The shared store
 
@@ -63,8 +63,8 @@ its next start.
 3. writes a fresh random token to the `token` file and picks a free port on 127.0.0.1;
 4. starts `llama-server` inside a Windows job object, so the server dies if the host dies;
 5. waits until the model is loaded, sends one warm-up request, then writes `host.json`;
-6. restarts the server if it crashes, up to 3 times in 10 minutes. If a GPU backend fails to start at all,
-   it falls back to CPU.
+6. restarts the server if it crashes, up to 3 times in 10 minutes. If a backend fails to start at all,
+   it tries the next one: CUDA, then Vulkan, then CPU.
 
 Apps never start `serve` themselves. The SDK runs `pi-host ensure`, which starts `serve` detached (outside the
 app's job object, so it survives a game launcher closing) and waits for `host.json`.
@@ -82,6 +82,9 @@ model loads, so players never see that delay.
 | 1 | CUDA | the CUDA runtime is installed and an NVIDIA GPU has at least 3,500 MiB free |
 | 2 | Vulkan | the Vulkan runtime is installed and a discrete GPU has at least 3,500 MiB free |
 | 3 | CPU | nothing above fits |
+
+A backend that fails to start (for example CUDA on an NVIDIA driver too old for CUDA 13.5) is skipped and the
+next one is tried, so NVIDIA, AMD and Intel Arc cards all end up on a GPU when one has room.
 
 Integrated GPUs (Intel UHD/Iris, AMD Radeon Graphics) are skipped: they report shared system memory as free
 graphics memory but are slower than the CPU path for this model. `PI_BACKEND=cuda|vulkan|cpu` forces a backend.

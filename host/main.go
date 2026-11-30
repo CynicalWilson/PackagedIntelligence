@@ -11,7 +11,7 @@ import (
 )
 
 // Version of pi-host and of the package format it understands.
-const Version = "0.1.0"
+const Version = "0.1.1"
 
 // APIVersion is the app-facing contract version written to host.json.
 const APIVersion = 1

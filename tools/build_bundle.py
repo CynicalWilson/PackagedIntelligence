@@ -55,7 +55,7 @@ def sha256(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "dist" / "pi"))
-    ap.add_argument("--version", default="0.1.0", help="package version (newer bundles update the shared store)")
+    ap.add_argument("--version", default="0.1.1", help="package version (newer bundles update the shared store)")
     ap.add_argument("--backends", default="vulkan,cpu,cuda", help="comma list of cuda, vulkan, cpu")
     ap.add_argument("--model", action="append", default=[], help="role=path, role is main or draft")
     ap.add_argument("--pi-host", default=str(ROOT / "dist" / "pi-host.exe"))

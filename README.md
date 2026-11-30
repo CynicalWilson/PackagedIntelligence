@@ -102,7 +102,7 @@ docs/                 developer documentation
 
 ## Status
 
-Version 0.1.0. Windows x64 only for now. Tested end to end on CUDA, Vulkan and CPU on one PC (RTX 4090).
+Version 0.1.1. Windows x64 only for now. The standard bundle includes the NVIDIA CUDA runtime; Vulkan and CPU are automatic fallbacks. Tested end to end on CUDA, Vulkan and CPU on one PC (RTX 4090).
 Not yet tested: AMD and Intel discrete GPUs, low-end laptops, Unity and Unreal projects (the C# SDK is built
 to drop into Unity, but no Unity project has run it yet). See [CHANGELOG.md](CHANGELOG.md).
 

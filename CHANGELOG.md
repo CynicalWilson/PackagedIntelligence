@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1 (2026-11-30)
+
+- The standard bundle includes NVIDIA's CUDA runtime (828 MB), so NVIDIA cards get the fastest path with nothing
+  to install. Vulkan and CPU stay in the bundle for other PCs.
+- If a backend fails to start, the host now tries the next one (CUDA, then Vulkan, then CPU) instead of going
+  straight to the CPU.
+- NOTICE.md lists the three NVIDIA files, confirms they are on the CUDA 13.5 EULA redistributable list, and
+  states the EULA's conditions for shipping them.
+
 ## 0.1.0 (2026-11-29)
 
 First version.

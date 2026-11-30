@@ -62,7 +62,8 @@ func listDevices(serverExe string) ([]Device, error) {
 
 // ChooseBackend picks CUDA, then Vulkan, then CPU: the first GPU backend that has a discrete GPU
 // with at least MinFreeVRAMMiB free wins. PI_BACKEND forces one.
-func ChooseBackend(p *Package) (*Choice, []string, error) {
+// skip holds backends that already failed to start in this host's lifetime (CUDA failing falls back to Vulkan).
+func ChooseBackend(p *Package, skip map[string]bool) (*Choice, []string, error) {
 	rt := homePath("runtime", p.Runtime.ID)
 	force := strings.ToLower(os.Getenv("PI_BACKEND"))
 	var notes []string
@@ -77,6 +78,10 @@ func ChooseBackend(p *Package) (*Choice, []string, error) {
 	}
 	for _, b := range []string{"cuda", "vulkan"} {
 		if !have[b] || (force != "" && force != "auto" && force != b) {
+			continue
+		}
+		if skip[b] {
+			notes = append(notes, b+": failed to start earlier, skipped")
 			continue
 		}
 		exe := filepath.Join(rt, b, exeName("llama-server"))

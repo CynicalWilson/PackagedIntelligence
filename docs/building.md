@@ -29,7 +29,7 @@ It cross-compiles from Linux or macOS the same way.
 ## Bundle
 
 ```powershell
-python tools\build_bundle.py --out dist\pi --version 0.1.0 --backends cuda,vulkan,cpu `
+python tools\build_bundle.py --out dist\pi --version 0.1.1 --backends cuda,vulkan,cpu `
   --model main=path\to\gemma-4-E2B_q4_0-it.gguf --model draft=path\to\mtp-gemma-4-E2B-it.gguf
 ```
 

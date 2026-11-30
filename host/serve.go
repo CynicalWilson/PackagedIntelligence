@@ -67,14 +67,11 @@ func Serve() error {
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt)
 
-	forceCPU := false
+	failed := map[string]bool{} // backends that never became healthy; the next choice skips them
 	restarts := 0
 	var lastStart time.Time
 	for {
-		if forceCPU {
-			os.Setenv("PI_BACKEND", "cpu")
-		}
-		choice, notes, err := ChooseBackend(p)
+		choice, notes, err := ChooseBackend(p, failed)
 		if err != nil {
 			return err
 		}
@@ -155,8 +152,8 @@ func Serve() error {
 		os.Remove(homePath("host.json"))
 		logf("server exited: %v", err)
 		if !ready && choice.Backend != "cpu" {
-			logf("falling back to CPU after %s failed to start", choice.Backend)
-			forceCPU = true
+			logf("%s failed to start; trying the next backend", choice.Backend)
+			failed[choice.Backend] = true
 			continue
 		}
 		if time.Since(lastStart) > 10*time.Minute {
@@ -284,7 +281,7 @@ func Doctor() error {
 			fmt.Printf("             %s %s: %d of %d MiB free\n", d.ID, d.Name, d.FreeMiB, d.TotalMiB)
 		}
 	}
-	c, notes, err := ChooseBackend(p)
+	c, notes, err := ChooseBackend(p, nil)
 	for _, n := range notes {
 		fmt.Println("note:     ", n)
 	}

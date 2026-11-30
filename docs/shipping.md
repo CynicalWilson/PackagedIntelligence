@@ -8,7 +8,21 @@
 | Full without CUDA | runtime (Vulkan + CPU) + models | 3.6 GB | yes | 274 tokens/s (Vulkan) |
 | Slim | runtime + no models | 0.2–1.0 GB | first run downloads 3.45 GB | same as above |
 
-Recommendation: **full with CUDA** when speed matters (games), **full without CUDA** when download size matters.
+Recommendation: ship the **full** bundle with CUDA. It is the default of `build_bundle.py` and needs nothing
+installed on the player's PC beyond the graphics driver they already have. Leave CUDA out only when download size
+matters more than speed on NVIDIA cards.
+
+The host picks the backend on each PC by itself:
+
+| PC | Backend used |
+| --- | --- |
+| NVIDIA card with 3.5 GB free | CUDA |
+| NVIDIA card whose driver is too old for CUDA 13.5, or CUDA fails to start | Vulkan |
+| AMD or Intel Arc card with 3.5 GB free | Vulkan |
+| Integrated graphics only, or not enough free graphics memory | CPU |
+
+If a backend fails to start, the host tries the next one in that order, so a CUDA problem falls back to Vulkan
+rather than straight to the CPU.
 Slim only if your installer cannot carry 3.5 GB; it needs internet on first run and depends on the download
 URLs in `package.json` staying up (they point at Hugging Face).
 
@@ -80,5 +94,8 @@ bundle) and check the licences yourself before distributing:
 
 - **Gemma 4** model weights (Google) — see NOTICE.md and the model card.
 - **llama.cpp** (MIT).
-- **NVIDIA CUDA runtime** libraries (cuBLAS, cudart) — redistributable under NVIDIA's CUDA EULA, only in the CUDA runtime folder.
+- **NVIDIA CUDA runtime** (`cudart64_13.dll`, `cublas64_13.dll`, `cublasLt64_13.dll`), only in the CUDA runtime
+  folder. All three are on the redistributable list (Attachment A) of NVIDIA's CUDA 13.5 EULA. The EULA requires
+  that your app does more than the NVIDIA files, that only your app uses them, that your own terms are consistent
+  with NVIDIA's, and that you ship the files unmodified. NOTICE.md has the details.
 - Multi-token-prediction head file from Unsloth's Gemma 4 GGUF repository.
