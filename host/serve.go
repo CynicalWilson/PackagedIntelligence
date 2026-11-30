@@ -191,7 +191,7 @@ func Ensure(bundle, app string, timeout time.Duration, fetch bool) (*HostInfo, e
 			return nil, fmt.Errorf("model %s is not installed (slim bundle). Download it with Python pi.connect(..., fetch=True), "+
 				"C# PiClient.ConnectAsync(..., fetch: true), or 'pi-host ensure --fetch' / 'pi-host fetch'", miss[0].File)
 		}
-		if err := Fetch("", false); err != nil {
+		if err := Fetch("", false, FetchOptions{}); err != nil {
 			return nil, err
 		}
 	}

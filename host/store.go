@@ -28,6 +28,16 @@ type Package struct {
 type RuntimeSpec struct {
 	ID       string   `json:"id"`       // e.g. llama-b12844; files live in runtime/<id>/<backend>/
 	Backends []string `json:"backends"` // subset of cuda, vulkan, cpu
+	// Downloads lists, per backend, release archives that 'pi-host fetch' downloads when the bundle does not
+	// carry that backend's files (public bundles leave out NVIDIA's CUDA runtime and fetch it from llama.cpp).
+	Downloads map[string][]RuntimeDownload `json:"downloads,omitempty"`
+}
+
+// RuntimeDownload is one zip archive; only llama-server, libraries and licence files are extracted from it.
+type RuntimeDownload struct {
+	URL    string `json:"url"`
+	Size   int64  `json:"size"`
+	SHA256 string `json:"sha256"`
 }
 
 type ModelSpec struct {
