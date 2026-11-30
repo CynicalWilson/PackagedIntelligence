@@ -38,7 +38,8 @@ jobs:
 
   python:
     name: Python SDK ${{ matrix.python }}
-    runs-on: ubuntu-latest
+    # Python 3.9 (the oldest supported) has no builds for the newest Ubuntu runner image.
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         python: ["3.9", "3.13"]
