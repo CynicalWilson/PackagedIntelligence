@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -132,7 +133,36 @@ func Fetch(bundle string, toBundle bool) error {
 		}
 		dir = filepath.Join(bundle, "models")
 	}
+	// Copy from another local copy first (store <-> bundle): no download needed.
+	cands := []string{homePath("models")}
+	if bundle != "" {
+		cands = append(cands, filepath.Join(bundle, "models"))
+	}
+	var others []string
+	for _, d := range cands {
+		if a, _ := filepath.Abs(d); a != "" {
+			if b, _ := filepath.Abs(dir); a != b {
+				others = append(others, d)
+			}
+		}
+	}
 	for _, m := range missingIn(p, dir) {
+		copied := false
+		for _, o := range others {
+			src := filepath.Join(o, m.File)
+			if fileSize(src) == m.Size {
+				fmt.Fprintf(os.Stderr, "copying %s from %s (verifying sha256)\n", m.File, o)
+				if err := copyFileVerified(src, filepath.Join(dir, m.File), m.Size, m.SHA256); err == nil {
+					copied = true
+					break
+				} else {
+					fmt.Fprintf(os.Stderr, "  local copy rejected: %v\n", err)
+				}
+			}
+		}
+		if copied {
+			continue
+		}
 		if m.URL == "" {
 			return fmt.Errorf("model %s is missing and has no download url", m.File)
 		}
@@ -146,7 +176,11 @@ func Fetch(bundle string, toBundle bool) error {
 			resp.Body.Close()
 			return fmt.Errorf("download %s: HTTP %d", m.File, resp.StatusCode)
 		}
-		err = writeVerified(resp.Body, filepath.Join(dir, m.File), m.Size, m.SHA256)
+		err = writeVerified(&progressReader{r: resp.Body, total: m.Size, start: time.Now(), last: time.Now()},
+			filepath.Join(dir, m.File), m.Size, m.SHA256)
+		if err == nil {
+			fmt.Fprintf(os.Stderr, "\r%s: done, sha256 verified%30s\n", m.File, "")
+		}
 		resp.Body.Close()
 		if err != nil {
 			return err
@@ -170,4 +204,35 @@ func Uninstall(app string, purge bool) error {
 	os.Remove(homePath("package.json"))
 	fmt.Println("no apps left: removed models and runtime from", Home())
 	return nil
+}
+
+// progressReader prints "1.23 / 3.35 GB (37%), 45 MB/s" to stderr every 2 seconds while a model downloads.
+type progressReader struct {
+	r           io.Reader
+	n, total    int64
+	start, last time.Time
+}
+
+func (p *progressReader) Read(b []byte) (int, error) {
+	k, err := p.r.Read(b)
+	p.n += int64(k)
+	if now := time.Now(); now.Sub(p.last) >= 2*time.Second {
+		p.last = now
+		rate := float64(p.n) / now.Sub(p.start).Seconds() / 1e6
+		eta := ""
+		if rate > 0 {
+			secs := float64(p.total-p.n) / (rate * 1e6)
+			eta = fmt.Sprintf(", %s left", time.Duration(secs*float64(time.Second)).Round(time.Second))
+		}
+		fmt.Fprintf(os.Stderr, "\r  %.2f / %.2f GB (%d%%), %.1f MB/s%s   ", float64(p.n)/1e9, float64(p.total)/1e9,
+			p.n*100/max64(p.total, 1), rate, eta)
+	}
+	return k, err
+}
+
+func max64(a, b int64) int64 {
+	if a > b {
+		return a
+	}
+	return b
 }

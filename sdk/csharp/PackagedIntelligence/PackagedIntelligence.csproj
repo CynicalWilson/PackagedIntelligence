@@ -5,7 +5,7 @@
     <Nullable>disable</Nullable>
     <RootNamespace>PackagedIntelligence</RootNamespace>
     <AssemblyName>PackagedIntelligence</AssemblyName>
-    <Version>0.1.0</Version>
+    <Version>0.1.2</Version>
     <Description>Client SDK for the PackagedIntelligence local model host (Gemma 4 E2B bundled with apps). No dependencies; drop the .cs files into Unity or reference the package.</Description>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>CS1591</NoWarn>

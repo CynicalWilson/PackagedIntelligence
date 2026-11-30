@@ -53,7 +53,7 @@ dotnet build sdk\csharp\PackagedIntelligence -c Release
 | `python -m unittest discover tests` | date grounding (no host needed) | < 1 s |
 | `python tests\e2e.py --bundle dist\pi` | fresh install, start, every Python SDK feature, 2 apps sharing, 6 concurrent requests, crash recovery, stop (14 checks) | ~30 s |
 | `python tests\e2e.py --keep --backend vulkan` (and `cpu`) | the same on another backend, reusing the install | ~30 s each |
-| `dotnet run --project sdk\csharp\Demo -- dist\pi` | every C# SDK feature (8 checks) | ~10 s |
+| `dotnet run --project sdk\csharp\Demo -- dist\pi` | every C# SDK feature, plus the date-grounding cases shared with `tests/test_dates.py` | ~10 s |
 | `python tests\eval_tools_grounding.py --bench <bench>\gemma` | tool-calling accuracy with and without date grounding | ~1 min |
 
 The end-to-end test uses a throwaway store in `.test-home` (`PI_HOME`), so it never touches the real one.

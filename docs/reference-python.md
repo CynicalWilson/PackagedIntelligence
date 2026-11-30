@@ -30,6 +30,31 @@ off for this call. `**extra` goes to llama-server unchanged (`top_p`, `seed`, `r
 Returns the parsed JSON value. With `schema` (a JSON Schema dict) the output is grammar-constrained to it.
 Raises `PIError` if the reply was cut off by `max_tokens`.
 
+#### JSON Schema support
+
+Measured on v0.1.1 by asking for output each keyword forbids (llama.cpp b12844 grammar conversion). "Enforced"
+means the output always has that shape; it never means the content is right.
+
+| Keyword | Enforced | Note |
+| --- | --- | --- |
+| `type` (single or list, including `"null"`) | yes | `["string", "null"]` allows null but the model may still fill the field |
+| `enum`, `const` | yes | `null` inside an `enum` works |
+| `properties`, `required`, optional keys | yes | optional keys may be left out |
+| `additionalProperties: false` | yes | |
+| nested objects, `items`, arrays of objects | yes | |
+| `minItems`, `maxItems` | yes | |
+| `minLength`, `maxLength` | yes | text is cut, not shortened: ask for brevity in the prompt too |
+| `pattern` | yes | shape only: an ISO pattern on a German date gave `1211-20-26` |
+| `format`: `date`, `date-time`, `uuid` | yes | shape only (`date-time` gave the year 3333) |
+| `anyOf`, `oneOf` | yes | |
+| `$ref` / `$defs` | yes | |
+| `minimum` / `maximum` on `integer` | yes | |
+| `minimum` / `maximum` on `number` | **no** | asked for 42.5 with maximum 1, got 42.5: check in code |
+| `multipleOf` | **no** | |
+| `uniqueItems` | **no** | |
+
+The C# `JsonAsync` / `JsonStringAsync` and the HTTP `response_format` use the same conversion.
+
 ### `choose(question, options, *, context=None, system=None) -> Choice`
 
 One forward pass, no generation. `options`: 2–26 strings.

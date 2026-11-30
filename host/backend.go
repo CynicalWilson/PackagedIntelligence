@@ -64,7 +64,11 @@ func listDevices(serverExe string) ([]Device, error) {
 // with at least MinFreeVRAMMiB free wins. PI_BACKEND forces one.
 // skip holds backends that already failed to start in this host's lifetime (CUDA failing falls back to Vulkan).
 func ChooseBackend(p *Package, skip map[string]bool) (*Choice, []string, error) {
-	rt := homePath("runtime", p.Runtime.ID)
+	return chooseIn(p, homePath("runtime", p.Runtime.ID), skip)
+}
+
+// chooseIn is ChooseBackend for a runtime folder anywhere (the store, or a bundle for 'doctor --bundle').
+func chooseIn(p *Package, rt string, skip map[string]bool) (*Choice, []string, error) {
 	force := strings.ToLower(os.Getenv("PI_BACKEND"))
 	var notes []string
 	have := map[string]bool{}

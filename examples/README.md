@@ -18,6 +18,7 @@ which SDK call fits which job and where the model needs code around it. The rule
 | 06 | [Assistant with tools](06-assistant-tools) | app | `call_tools()` | relative dates resolved by the SDK, safe dispatch to app functions |
 | 07 | [Support triage](07-support-triage) | app | `choose()` + `json()` | classify then extract, confidence threshold, 4 requests in parallel |
 | 08 | [Shopkeeper in C# / Unity](08-csharp-shopkeeper) | game | `JsonAsync`, `ChooseAsync`, `StreamChatAsync` | one brain class for a console test and a Unity MonoBehaviour |
+| 09 | [Command parser](09-command-parser) | game / app | `choose()` + code, small `json()` | 12/12 at ~23 ms vs 9/12 at ~235 ms for one big `json()` |
 
 ## Running them
 

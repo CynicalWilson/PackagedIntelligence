@@ -26,4 +26,6 @@ enough for gameplay, with probabilities the game can use.
 
 - Do not use `chat()` and string matching for decisions: slower, and it can answer something not on the list.
 - Option order matters slightly. If you notice bias, shuffle options and map back.
+- Yes/no reveals ("does the barkeep tell them?") lean towards "no": a test app saw p≈0.43 for "yes" even after
+  the player paid twice. Put the conditions that should unlock a secret into rules; use the model for flavour.
 - Take the top option (`c.option`) when you need determinism (tests, replays); sample when you want life.

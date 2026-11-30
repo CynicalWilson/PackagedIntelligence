@@ -113,11 +113,18 @@ Pick the row that matches the target project. The SDKs have no dependencies.
 | Stack | Add the SDK | Put the bundle at | Connect |
 | --- | --- | --- | --- |
 | Python | `pip install <this repo>\sdk\python` (package `packaged-intelligence`), or copy `sdk/python/packaged_intelligence/` into the project | `pi\` next to the main script or executable, or set `PI_BUNDLE` | `pi.connect(app_id="…")` |
-| .NET app | `<ProjectReference Include="…\sdk\csharp\PackagedIntelligence\PackagedIntelligence.csproj" />`, or copy the five `.cs` files | output folder: `<Content Include="pi\**" CopyToOutputDirectory="PreserveNewest" />` | `await PiClient.ConnectAsync("…")` |
+| .NET app | `<ProjectReference Include="…\sdk\csharp\PackagedIntelligence\PackagedIntelligence.csproj" />`, or copy the four `.cs` files | output folder: `<Content Include="pi\**" CopyToOutputDirectory="PreserveNewest" />` (bundle elsewhere: add `LinkBase="pi\"`, see below) | `await PiClient.ConnectAsync("…")` |
 | Unity | copy `sdk/csharp/PackagedIntelligence/*.cs` (not the .csproj) to `Assets/Plugins/PackagedIntelligence/` | `Assets/StreamingAssets/pi/` | `await PiClient.ConnectAsync("…", Path.Combine(Application.streamingAssetsPath, "pi"))` |
 | Unreal, C++, Godot, Rust, JS, anything else | none; use HTTP ([docs/http-api.md](docs/http-api.md)) | `pi\` next to the executable | run `pi\pi-host.exe ensure --bundle <pi> --app <id>`, read the JSON it prints |
 
 `app_id` is a stable, unique id for the app (for example `"acme-dungeon"`). Keep it the same across versions.
+
+**Several projects on one developer PC:** keep one bundle (for example the repo's `dist\pi`) and point each
+project at it instead of copying 4.4 GB around: set `PI_BUNDLE`, or create a directory junction
+(`New-Item -ItemType Junction pi -Target C:\path\to\dist\pi`). If the bundle is outside a .NET project folder,
+copy it with `<Content Include="..\pi\**" LinkBase="pi\" CopyToOutputDirectory="PreserveNewest" />`; without
+`LinkBase` the files land in the output root and the SDK cannot find them. Expect the models on disk twice on a
+dev PC (bundle and shared store), three times if a build copies the bundle into its output folder.
 
 ### 3. Connect once at startup and keep the client
 
@@ -125,7 +132,7 @@ Pick the row that matches the target project. The SDKs have no dependencies.
 import packaged_intelligence as pi
 
 try:
-    ai = pi.connect(app_id="acme-dungeon")      # first run on a PC: copies the model, ~10 s; later: ms to ~2 s
+    ai = pi.connect(app_id="acme-dungeon")      # first run on a PC: copies 3.5 GB, 10-20 s; later: ms to ~2 s
 except pi.HostUnavailable as e:
     ai = None                                   # keep the app working without AI; log str(e)
 ```
@@ -152,6 +159,7 @@ pick ports, or hard-code a backend.
 | --- | --- | --- | --- |
 | write free text: dialogue, descriptions, replies | `chat(prompt, system=…, max_tokens=…)`; `stream=True` for typewriter output | `ChatAsync`, `StreamChatAsync` | parse free text for data |
 | get data in a fixed shape (extraction, parsing, settings) | `json(prompt, schema, system=…)` | `JsonAsync` / `JsonStringAsync` | ask for JSON in the prompt without a schema |
+| parse free-text commands into actions | `choose()` over action descriptions + names matched in code (recipe 09) | `ChooseAsync` + code | one big `json()` per command |
 | make a decision or classify into a fixed set | `choose(question, options, context=…)` → `.option`, `.probability`, `.probabilities`, `.coverage` | `ChooseAsync` | use `chat` and match strings |
 | answer a question from a document or help text | `answer(question, document)` → the answer or exactly `"NOT_IN_DOCUMENT"` | `AnswerAsync` → `.Text`, `.Found` | trust the model to say "not found" itself |
 | turn a user request into a function call | `call_tools(prompt, tools)` → list of `ToolCall(name, arguments)` | `CallToolsAsync` | resolve "Friday" or "in two hours" yourself in the prompt |
@@ -162,19 +170,26 @@ Schemas and tools use the OpenAI JSON-schema format. Full signatures:
 
 **Before planning, read the closest recipes in [examples/](examples/README.md).** Each is a small, tested
 program with a README (goal, calls and why, pattern, pitfalls): NPC dialogue, NPC decisions, quest generation,
-invoice extraction, document Q&A, an assistant with tool calls, support triage, and a C#/Unity shopkeeper.
+invoice extraction, document Q&A, an assistant with tool calls, support triage, a C#/Unity shopkeeper, and a
+command parser.
 Their pitfalls sections record what the model actually got wrong in testing.
+For free-text commands use recipe 09: `choose()` for the verb plus code for names was 12/12 at ~23 ms, one
+`json()` call 9/12 at ~235 ms.
 
 ### 5. Rules for using the model
 
 Gemma 4 E2B is small and fast. Let it do language; let code do arithmetic, dates and formats.
 
 1. **Formats come from schemas, not from instructions.** Any output the code reads goes through `json()`,
-   `choose()` or `call_tools()`. List every key you read in `required`; use `enum` for closed sets. A schema
-   guarantees shape, not truth: validate prices, ids and other values that matter.
+   `choose()` or `call_tools()`. Use `enum` for closed sets. A schema guarantees shape, not truth: validate
+   prices, ids and other values that matter. Keep schemas small: every required field is generated token by
+   token (and often filled by echoing the input), so split large extractions when latency matters. Supported
+   keywords: [Python reference → JSON Schema support](docs/reference-python.md#json-schema-support).
 2. **Dates are resolved in code.** Leave date grounding on (the default). The SDK rewrites "Friday",
    "in two hours", "übermorgen" to real dates and adds today's date to the system prompt. If the app has its own
-   calendar (a game world), pass `today=` (Python) or `ChatOptions.Now` (C#), or turn grounding off. HTTP
+   calendar (a game world, even 1847 works), pass `today=` (Python) or `ChatOptions.Now` (C#), or turn
+   grounding off. Only the phrases listed in [Using Gemma well → Dates](docs/prompting-gemma.md#dates) are
+   resolved ("at the end of the month" is not): validate dates the model returns. HTTP
    clients must do this themselves: put `Today is <weekday>, <YYYY-MM-DD>, <HH:MM>.` in the system prompt and
    replace relative dates with absolute ones before sending.
 3. **Arithmetic and format conversion are done in code.** Extract numbers and dates as written, then compute
@@ -215,7 +230,8 @@ print(ai.choose("Is fire hot?", ["Yes", "No"]).option)            # Yes
 print(ai.json("Bob is 42.", {"type": "object", "properties": {"age": {"type": "integer"}}, "required": ["age"]}))
 ```
 
-If connect fails, run `pi\pi-host.exe doctor`: it lists installed backends, devices and the backend it would choose.
+If connect fails, run `pi\pi-host.exe doctor --bundle pi`: it checks the bundle's files, lists the GPUs,
+and shows the backend it would choose, even before anything is installed (add `--verify` to check model hashes).
 Logs are in `%LOCALAPPDATA%\PackagedIntelligence\logs\`.
 More fixes: [docs/troubleshooting.md](docs/troubleshooting.md).
 
@@ -230,7 +246,7 @@ More fixes: [docs/troubleshooting.md](docs/troubleshooting.md).
 
 ### Done when
 
-- [ ] the app connects at startup and still works if connect fails;
+- [ ] the app connects at startup and still works if connect fails (test with an empty `PI_HOME` and no bundle);
 - [ ] every value the code reads comes from `json()`, `choose()`, `answer()` or `call_tools()`;
 - [ ] no prompt asks the model to calculate, convert a format, or work out a date;
 - [ ] values copied from user input (ids, amounts) are checked against that input;
@@ -280,7 +296,7 @@ AGENTS.md, llms.txt   entry points for AI agents (both point to "For AI agents" 
 
 ## Status
 
-Version 0.1.1. Windows x64 only for now. The standard bundle includes the NVIDIA CUDA runtime; Vulkan and CPU are automatic fallbacks. Tested end to end on CUDA, Vulkan and CPU on one PC (RTX 4090).
+Version 0.1.2. Windows x64 only for now. The standard bundle includes the NVIDIA CUDA runtime; Vulkan and CPU are automatic fallbacks. Tested end to end on CUDA, Vulkan and CPU on one PC (RTX 4090).
 Not yet tested: AMD and Intel discrete GPUs, low-end laptops, Unity and Unreal projects (the C# SDK is built
 to drop into Unity, but no Unity project has run it yet). See [CHANGELOG.md](CHANGELOG.md).
 

@@ -189,6 +189,19 @@ func compareVersions(a, b string) int {
 	return 0
 }
 
+func fileSHA256(path string) (string, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return "", err
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
+}
+
 // copyFileVerified copies src to dst via dst.part, checking size and (if given) sha256 on the fly.
 func copyFileVerified(src, dst string, size int64, sha string) error {
 	in, err := os.Open(src)

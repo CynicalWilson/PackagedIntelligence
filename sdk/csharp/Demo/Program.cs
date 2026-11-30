@@ -44,6 +44,17 @@ var calls = await ai.CallToolsAsync("Remind me to call the dentist on Friday", t
 Check("tools + dates", calls.Count == 1 && calls[0].Arguments["date"] as string == "2026-12-04", calls.Count > 0 ? calls[0].ArgumentsJson : "none");
 Check("dates (C# grounding)", Dates.Ground("in two hours, übermorgen, on Friday", now) == "at 2026-11-29T12:00, übermorgen (2026-12-01), on Friday (2026-12-04)",
       Dates.Ground("in two hours, übermorgen, on Friday", now));
+var mon = new DateTime(2026, 11, 30, 9, 0, 0);   // a Monday; same cases as tests/test_dates.py
+var compound = new (string In, string Out)[] {
+    ("on Friday next week", "on Friday 2026-12-11"), ("Friday of next week", "Friday 2026-12-11"),
+    ("next week on Friday", "Friday 2026-12-11"), ("a week from Friday", "Friday 2026-12-11"),
+    ("two weeks from today", "Monday 2026-12-14"), ("on Friday this week", "on Friday 2026-12-04"),
+    ("next week", "next week (week of 2026-12-07)"), ("next Friday", "next Friday (2026-12-04)"),
+    ("Freitag nächste Woche", "Freitag 2026-12-11"), ("nächste Woche am Freitag", "Freitag 2026-12-11"),
+    ("eine Woche nach Freitag", "Freitag 2026-12-11"), ("nächste Woche", "nächste Woche (Woche ab 2026-12-07)"),
+    ("at the end of the month", "at the end of the month") };
+foreach (var (i, o) in compound)
+    Check("dates: " + i, Dates.Ground(i, mon) == o, Dates.Ground(i, mon));
 
 Console.WriteLine(fails == 0 ? "ALL PASSED" : $"{fails} FAILED");
 return fails == 0 ? 0 : 1;

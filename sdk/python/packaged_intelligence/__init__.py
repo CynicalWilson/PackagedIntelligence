@@ -9,6 +9,6 @@ from .dates import find_dates, ground_dates, today_line
 from .errors import HostUnavailable, PIError, RequestFailed
 from .host import home
 
-__version__ = "0.1.0"
+__version__ = "0.1.2"
 __all__ = ["connect", "Client", "Choice", "ToolCall", "Answer", "NOT_IN_DOCUMENT", "ground_dates", "find_dates",
            "today_line", "PIError", "HostUnavailable", "RequestFailed", "home"]

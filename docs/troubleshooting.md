@@ -1,7 +1,8 @@
 # Troubleshooting
 
-Start with `pi-host doctor` (from the bundle or `%LOCALAPPDATA%\PackagedIntelligence\bin`). It shows what is
-installed, every GPU with its free memory, the backend it would choose and why, and the exact server command.
+Start with `pi-host doctor --bundle <your pi folder>` (run the `pi-host.exe` inside the bundle). It checks the
+bundle's files, shows what is installed, every GPU with its free memory, the backend it would choose and why,
+and the exact server command. It works before anything is installed, which is when a first connect usually fails.
 Then read `logs\host.log` and `logs\server.log` in the store.
 
 | Symptom | Likely cause | Fix |

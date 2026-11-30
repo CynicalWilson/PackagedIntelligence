@@ -11,7 +11,7 @@ import (
 )
 
 // Version of pi-host and of the package format it understands.
-const Version = "0.1.1"
+const Version = "0.1.2"
 
 // APIVersion is the app-facing contract version written to host.json.
 const APIVersion = 1
@@ -24,9 +24,9 @@ Usage:
   pi-host install  --bundle DIR [--app ID]                         copy runtime/models from an app bundle into the shared store
   pi-host fetch    [--bundle DIR] [--to-bundle]                    download missing models listed in the package manifest
   pi-host serve                                                    run the host in the foreground (normally started by ensure)
-  pi-host status                                                   print host.json and health
+  pi-host status   [--show-token]                                  print host.json (token hidden) and health
   pi-host stop                                                     stop the running host
-  pi-host doctor                                                   show paths, devices and the backend that would be chosen
+  pi-host doctor   [--bundle DIR] [--verify]                       check store and bundle, list devices, show the backend that would be chosen
   pi-host uninstall --app ID [--purge]                             unregister an app; --purge removes models/runtime if no app is left
   pi-host version
 
@@ -53,11 +53,11 @@ func main() {
 	case "serve":
 		err = cmdServe(args)
 	case "status":
-		err = cmdStatus()
+		err = cmdStatus(args)
 	case "stop":
 		err = cmdStop()
 	case "doctor":
-		err = cmdDoctor()
+		err = cmdDoctor(args)
 	case "uninstall":
 		err = cmdUninstall(args)
 	case "version", "--version", "-v":
@@ -113,12 +113,19 @@ func cmdServe(args []string) error {
 	return Serve()
 }
 
-func cmdStatus() error {
+func cmdStatus(args []string) error {
+	fs := flag.NewFlagSet("status", flag.ExitOnError)
+	show := fs.Bool("show-token", false, "print the access token instead of hiding it")
+	fs.Parse(args)
 	h, err := readHostFile()
 	if err != nil {
 		return fmt.Errorf("host not running (%v)", err)
 	}
-	st := map[string]any{"host": h, "healthy": healthy(h, 2*time.Second)}
+	ok := healthy(h, 2*time.Second)
+	if !*show {
+		h.Token = "(hidden; --show-token prints it)"
+	}
+	st := map[string]any{"host": h, "healthy": ok}
 	return printJSON(st)
 }
 
@@ -126,8 +133,12 @@ func cmdStop() error {
 	return Stop()
 }
 
-func cmdDoctor() error {
-	return Doctor()
+func cmdDoctor(args []string) error {
+	fs := flag.NewFlagSet("doctor", flag.ExitOnError)
+	bundle := fs.String("bundle", "", "also check this app bundle, and use its runtime to list devices if nothing is installed yet")
+	verify := fs.Bool("verify", false, "check the bundle's model files against their sha256 (reads 3.4 GB)")
+	fs.Parse(args)
+	return Doctor(*bundle, *verify)
 }
 
 func cmdUninstall(args []string) error {

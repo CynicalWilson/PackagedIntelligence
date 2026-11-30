@@ -188,7 +188,8 @@ func Ensure(bundle, app string, timeout time.Duration, fetch bool) (*HostInfo, e
 	}
 	if miss := missingModels(p); len(miss) > 0 {
 		if !fetch {
-			return nil, fmt.Errorf("model %s is not installed; run 'pi-host fetch' or ensure with --fetch", miss[0].File)
+			return nil, fmt.Errorf("model %s is not installed (slim bundle). Download it with Python pi.connect(..., fetch=True), "+
+				"C# PiClient.ConnectAsync(..., fetch: true), or 'pi-host ensure --fetch' / 'pi-host fetch'", miss[0].File)
 		}
 		if err := Fetch("", false); err != nil {
 			return nil, err
@@ -254,34 +255,56 @@ func Stop() error {
 }
 
 // Doctor prints what the host would do on this machine.
-func Doctor() error {
+func Doctor(bundle string, verify bool) error {
 	fmt.Println("home:     ", Home())
-	p, err := readPackage(Home())
-	if err != nil {
-		fmt.Println("package:   not installed")
-		return nil
-	}
-	fmt.Println("package:  ", p.PackageVersion, "runtime", p.Runtime.ID, p.Runtime.Backends)
-	for _, m := range p.Models {
-		state := "ok"
-		if fileSize(homePath("models", m.File)) != m.Size {
-			state = "MISSING"
+	var bp *Package
+	if bundle != "" {
+		bundle, _ = filepath.Abs(bundle)
+		fmt.Println("bundle:   ", bundle)
+		var err error
+		if bp, err = readPackage(bundle); err != nil {
+			fmt.Println("           NOT A BUNDLE: no readable package.json:", err)
+		} else {
+			checkBundle(bundle, bp, verify)
 		}
-		fmt.Printf("model:     %-8s %s (%.2f GB) %s\n", m.Role, m.File, float64(m.Size)/1e9, state)
 	}
+	p, err := readPackage(Home())
+	rt := homePath("runtime")
+	if err != nil {
+		fmt.Println("store:     not installed yet (the first connect installs it from the app's bundle)")
+		if bp == nil {
+			fmt.Println("hint:      run 'pi-host doctor --bundle <your pi folder>' to check a bundle and list the GPUs it would use")
+			return nil
+		}
+		p, rt = bp, filepath.Join(bundle, "runtime")
+	} else {
+		fmt.Println("store:    ", p.PackageVersion, "runtime", p.Runtime.ID, p.Runtime.Backends)
+		for _, m := range p.Models {
+			state := "ok"
+			if fileSize(homePath("models", m.File)) != m.Size {
+				state = "MISSING"
+			}
+			fmt.Printf("model:     %-8s %s (%.2f GB) %s\n", m.Role, m.File, float64(m.Size)/1e9, state)
+		}
+	}
+	fmt.Println("devices:   (from", filepath.Join(rt, p.Runtime.ID)+")")
 	for _, b := range p.Runtime.Backends {
-		exe := homePath("runtime", p.Runtime.ID, b, exeName("llama-server"))
+		exe := filepath.Join(rt, p.Runtime.ID, b, exeName("llama-server"))
 		if !exists(exe) {
 			fmt.Printf("backend:   %-7s not installed\n", b)
 			continue
 		}
-		devs, _ := listDevices(exe)
-		fmt.Printf("backend:   %-7s installed, %d device(s)\n", b, len(devs))
+		devs, derr := listDevices(exe)
+		if derr != nil {
+			fmt.Printf("backend:   %-7s ERROR listing devices: %v\n", b, derr)
+			continue
+		}
+		fmt.Printf("backend:   %-7s %d device(s)\n", b, len(devs))
 		for _, d := range devs {
 			fmt.Printf("             %s %s: %d of %d MiB free\n", d.ID, d.Name, d.FreeMiB, d.TotalMiB)
 		}
 	}
-	c, notes, err := ChooseBackend(p, nil)
+	c, notes, err := chooseIn(p, filepath.Join(rt, p.Runtime.ID), nil)
 	for _, n := range notes {
 		fmt.Println("note:     ", n)
 	}
@@ -298,5 +321,38 @@ func Doctor() error {
 	} else {
 		fmt.Println("running:   no")
 	}
+	fmt.Println("logs:     ", homePath("logs"))
 	return nil
+}
+
+// checkBundle reports what a bundle contains: pi-host, runtimes and models (size; sha256 with verify).
+func checkBundle(dir string, p *Package, verify bool) {
+	fmt.Println("           package", p.PackageVersion, "runtime", p.Runtime.ID, p.Runtime.Backends)
+	if !exists(filepath.Join(dir, exeName("pi-host"))) {
+		fmt.Println("           pi-host.exe MISSING")
+	}
+	for _, b := range p.Runtime.Backends {
+		state := "ok"
+		if !exists(filepath.Join(dir, "runtime", p.Runtime.ID, b, exeName("llama-server"))) {
+			state = "MISSING"
+		}
+		fmt.Printf("           runtime %-7s %s\n", b, state)
+	}
+	for _, m := range p.Models {
+		f := filepath.Join(dir, "models", m.File)
+		state := "ok (size)"
+		switch sz := fileSize(f); {
+		case sz < 0:
+			state = "not in bundle (slim: the SDK's fetch option or 'pi-host fetch --bundle DIR --to-bundle' downloads it)"
+		case sz != m.Size:
+			state = fmt.Sprintf("WRONG SIZE %d, expected %d", sz, m.Size)
+		case verify:
+			if got, err := fileSHA256(f); err != nil || got != m.SHA256 {
+				state = "SHA256 MISMATCH"
+			} else {
+				state = "ok (sha256 verified)"
+			}
+		}
+		fmt.Printf("           model %-6s %s (%.2f GB) %s\n", m.Role, m.File, float64(m.Size)/1e9, state)
+	}
 }

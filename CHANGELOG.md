@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.1.2 (2026-11-30)
+
+Fixes from building two apps on the package using only its docs (a text mystery in Python, a receipt log in C#).
+
+- Date grounding: "Friday next week", "next week on Friday", "a week from Friday", "two weeks from today" and the
+  German forms now resolve to the right week (they were a week early); "next week" is annotated with its Monday.
+  Python and C# share the same test cases. The supported phrases are listed in `docs/prompting-gemma.md#dates`.
+- `pi-host doctor --bundle DIR [--verify]` checks a bundle and lists GPUs before anything is installed.
+- `pi-host fetch` shows progress and copies models from the shared store (or bundle) instead of downloading
+  them again.
+- `pi-host status` hides the access token unless `--show-token` is given.
+- The "model not installed" error names the SDK fix (`fetch=True` / `fetch: true`), not only the CLI one.
+- New recipe `examples/09-command-parser`: `choose()` + code parses commands 12/12 at ~23 ms versus 9/12 at
+  ~235 ms for one `json()` call.
+- Docs: JSON Schema support table (measured), C# value types, four C# files (not five), one-command bundle builds
+  everywhere, `LinkBase` for bundles outside a .NET project, sharing one bundle across dev projects, first
+  connect 10-20 s, slim bundle size, `choose()` pitfalls.
+- SDK versions aligned to 0.1.2.
+
 ## 0.1.1 (2026-11-30)
 
 - The standard bundle includes NVIDIA's CUDA runtime (828 MB), so NVIDIA cards get the fastest path with nothing

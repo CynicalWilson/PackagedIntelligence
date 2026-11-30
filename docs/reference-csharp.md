@@ -20,15 +20,20 @@ Same meaning as the Python `connect` ([reference-python.md](reference-python.md)
 | `JsonAsync(string prompt, object schema, ChatOptions o = null, messages = null, ct)` | `Dictionary<string, object>` (MiniJson values) |
 | `JsonStringAsync(...)` | the raw JSON text, for System.Text.Json / Newtonsoft |
 | `ChooseAsync(string question, IList<string> options, string context = null, string system = null, ct)` | `Choice` |
-| `AnswerAsync(string question, string document, string notFound = NotInDocument, bool strict = true, ct)` | `AnswerResult { Text, Found, Evidence }` |
-| `CallToolsAsync(string prompt, object tools, ChatOptions o = null, bool required = true, messages = null, ct)` | `List<ToolCall> { Name, Arguments, ArgumentsJson, Id }` |
+| `AnswerAsync(string question, string document, string notFound = NotInDocument, bool strict = true, ct)` | `AnswerResult { string Text, bool Found, string Evidence }` |
+| `CallToolsAsync(string prompt, object tools, ChatOptions o = null, bool required = true, messages = null, ct)` | `List<ToolCall>`: `string Name`, `Dictionary<string, object> Arguments` (MiniJson values), `string ArgumentsJson`, `string Id` |
 | `WarmAsync(ct)` | wakes a sleeping model |
 | `IsHealthyAsync(ct)` | `bool` |
 
 Properties: `Info` (`HostInfo`), `Backend`, `GroundDates` (default `true`). `PiClient` is thread-safe and
 `IDisposable`; keep one per app.
 
-`schema` and `tools` accept a JSON string, a `RawJson`, or MiniJson dictionaries/lists.
+`schema` and `tools` accept a JSON string, a `RawJson`, or MiniJson dictionaries/lists. Supported JSON Schema
+keywords: [reference-python.md](reference-python.md#json-schema-support).
+
+MiniJson value types, for `JsonAsync` results and `ToolCall.Arguments`: objects are `Dictionary<string, object>`,
+arrays `List<object>`, strings `string`, numbers `double` (also for integers: use `Convert.ToInt32`),
+booleans `bool`, null `null`. `AnswerResult.Evidence` is the sentence the model quoted (empty when not found).
 
 ## `ChatOptions`
 

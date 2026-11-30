@@ -8,11 +8,11 @@
 | --- | --- |
 | `ensure [--bundle DIR] [--app ID] [--fetch] [--timeout S]` | Install from the bundle if needed, register the app, start the host if it is not running, wait until the model is loaded, print host.json. Exit 0 = ready. |
 | `install --bundle DIR [--app ID]` | Only the install and registration part (for installers). |
-| `fetch [--bundle DIR] [--to-bundle]` | Download missing models listed in the manifest, verifying size and sha256. With `--to-bundle`, save them into the bundle's `models` folder, which turns a slim bundle into a full offline one. |
+| `fetch [--bundle DIR] [--to-bundle]` | Download missing models listed in the manifest, verifying size and sha256, with progress (GB, %, MB/s, time left). With `--to-bundle`, save them into the bundle's `models` folder, which turns a slim bundle into a full offline one. Models already in the shared store (or, without `--to-bundle`, in the bundle) are copied and verified instead of downloaded. |
 | `serve` | Run the host in the foreground. Started by `ensure`; useful for debugging. |
-| `status` | Print host.json and whether it answers. |
+| `status [--show-token]` | Print host.json and whether it answers. The access token is hidden unless you pass `--show-token`. It only grants access to the local model server for this Windows user, but don't paste it into bug reports. |
 | `stop` | Stop the host and the model server. |
-| `doctor` | Show the store, models, runtimes, GPUs with free memory, the backend that would be chosen and the exact llama-server command line. |
+| `doctor [--bundle DIR] [--verify]` | Show the store, models, runtimes, GPUs with free memory, the backend that would be chosen and the exact llama-server command line. With `--bundle`, also check that bundle (pi-host, runtimes, model files and sizes; `--verify` checks the sha256 of each model, reading 3.4 GB) and, if nothing is installed yet, list GPUs with the bundle's runtime. |
 | `uninstall --app ID [--purge]` | Unregister an app; with `--purge`, delete models and runtime when no app is left. |
 | `version` | Print the version. |
 

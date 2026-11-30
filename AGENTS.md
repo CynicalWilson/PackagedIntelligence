@@ -13,7 +13,8 @@ Read **[README.md → For AI agents](README.md#for-ai-agents)** and follow its s
 4. connect once at startup and keep working if that fails;
 5. pick the right function per task (`chat`, `json`, `choose`, `answer`, `call_tools`, `warm`), and read the
    closest recipes in [examples/](examples/README.md) before planning;
-6. follow the model rules: formats from schemas, dates and arithmetic in code, documents through `answer()`;
+6. follow the model rules: formats from schemas, dates and arithmetic in code, documents through `answer()`,
+   commands through `choose()` plus code;
 7. run the verify script, then wire the bundle into the installer and uninstaller.
 
 The short version of the model rules: **let the model do language; let code do arithmetic, dates and formats.**

@@ -4,7 +4,7 @@ The C# SDK has no dependencies. It targets `netstandard2.1` (Unity 2021.2 and ne
 
 ## .NET apps
 
-Reference the project or copy the five files from `sdk/csharp/PackagedIntelligence/` into your solution:
+Reference the project or copy the four `.cs` files (`Dates.cs`, `MiniJson.cs`, `PiClient.cs`, `PiHost.cs`) from `sdk/csharp/PackagedIntelligence/` into your solution:
 
 ```xml
 <ProjectReference Include="path\to\sdk\csharp\PackagedIntelligence\PackagedIntelligence.csproj" />
@@ -12,6 +12,13 @@ Reference the project or copy the five files from `sdk/csharp/PackagedIntelligen
 
 Copy the `pi` bundle into your output folder (for example with a `<Content Include="pi\**" CopyToOutputDirectory="PreserveNewest" />`
 item). The SDK looks for `<app folder>\pi` automatically.
+
+If the bundle is not inside the project folder (for example one shared `pi` next to the solution), add
+`LinkBase` so the files keep their `pi\` prefix in the output:
+
+```xml
+<Content Include="..\pi\**" LinkBase="pi\" CopyToOutputDirectory="PreserveNewest" />
+```
 
 ```csharp
 using PackagedIntelligence;

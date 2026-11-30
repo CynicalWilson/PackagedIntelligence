@@ -11,3 +11,5 @@ bin/
 obj/
 *.egg-info/
 .venv/
+build/
+.scratch/

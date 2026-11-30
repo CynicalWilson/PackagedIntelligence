@@ -7,8 +7,10 @@ You need Windows x64, Python 3.9 or newer, and a bundle (the `pi` folder). No pi
 Either copy a built `pi` folder from a release, or build one ([building.md](building.md)):
 
 ```powershell
-python tools\build_bundle.py --out dist\pi --model main=path\to\gemma-4-E2B_q4_0-it.gguf --model draft=path\to\mtp-gemma-4-E2B-it.gguf
+python tools\build_bundle.py --out dist\pi    # downloads runtimes and models once (3.45 GB), builds pi-host
 ```
+
+Pass `--model main=… --model draft=…` only to build from model files you already have (offline builds).
 
 ## 2. Install the SDK
 
@@ -25,8 +27,8 @@ ai = pi.connect(app_id="my-app", bundle_dir=r"dist\pi")
 print(ai.backend)        # 'cuda', 'vulkan' or 'cpu'
 ```
 
-The first `connect` on a PC copies about 3.5 GB into the shared store and starts the host. That takes about
-10 seconds. Later connects take a few milliseconds if the host is already running, or about 2 seconds to start it.
+The first `connect` on a PC copies about 3.5 GB into the shared store and starts the host. That takes
+10-20 seconds, mostly disk speed. Later connects take a few milliseconds if the host is already running, or about 2 seconds to start it.
 
 `app_id` is any stable id for your app. Keep it the same across versions: it is how the store knows the model
 is still in use when another app is uninstalled.

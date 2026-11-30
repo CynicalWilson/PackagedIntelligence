@@ -19,7 +19,7 @@ Rule of thumb: let the model do language; let code do arithmetic, dates and form
 - [Examples index](examples/README.md): tested recipes with goal, calls, pattern and pitfalls each
 - [NPC dialogue](examples/01-npc-dialogue/README.md), [NPC decisions](examples/02-npc-decisions/README.md), [Quest generator](examples/03-quest-generator/README.md)
 - [Invoice extraction](examples/04-invoice-extraction/README.md), [Document Q&A](examples/05-document-qa/README.md), [Assistant with tools](examples/06-assistant-tools/README.md), [Support triage](examples/07-support-triage/README.md)
-- [Shopkeeper in C# / Unity](examples/08-csharp-shopkeeper/README.md)
+- [Shopkeeper in C# / Unity](examples/08-csharp-shopkeeper/README.md), [Command parser](examples/09-command-parser/README.md)
 
 ## Integrate
 

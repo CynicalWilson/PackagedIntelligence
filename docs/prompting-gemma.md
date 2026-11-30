@@ -54,6 +54,23 @@ reaction = random.choices(range(3), weights=c.probabilities)[0]   # sample for v
 
 Keep options short and distinct. Up to 26 are supported; 2–6 work best.
 
+Pitfalls found by testing apps built on this package:
+
+- **Option texts attract words they share with the input.** "go to the quay" was classified as "Ask about
+  harbour notices" because both mentioned the harbour. Route unambiguous keywords in code first, and keep option
+  texts free of nouns that name places or people in your data.
+- **Write options in the situation's own words.** "Question someone about the crime" lost "what did you see last
+  night?" to "Chat"; "Question someone about last night or the missing ledger" got it.
+- **Yes/no reveals lean towards "no".** "Does the barkeep tell them?" stayed at p≈0.43 even after the player paid
+  him twice. Decide reveals that depend on game state with rules, and use `choose()` for the grey zone only.
+
+### Commands: `choose()` + code, not one big `json()`
+
+To turn free-text commands into actions, let `choose()` pick the verb from short action descriptions, match
+names and places in code, and call `json()` only for what code cannot map (unusual place wording). On
+[recipe 09](../examples/09-command-parser) this was 12/12 correct at ~23 ms, against 9/12 at ~235 ms for one
+`json()` call with action, place and person fields. A test app with a five-field schema saw 7/12 at 610 ms.
+
 ### Structured output: always give a schema
 
 `json()` with a schema constrains generation with a grammar, so the reply always parses and has the right
@@ -67,6 +84,11 @@ schema = {"type": "object", "properties": {
 ```
 
 A schema guarantees the *shape*, not the *truth*. Validate values that matter (prices, ids) in code.
+
+`json()` costs time per output token, not per call: every required field is generated, and the model fills
+fields it has nothing for, often by echoing the input. Keep schemas to the fields you need, make optional ones
+nullable, and split one big extraction into smaller calls when latency matters. Which keywords are enforced:
+[reference-python.md](reference-python.md#json-schema-support).
 
 ### Questions about documents: use `answer()`
 
@@ -89,7 +111,31 @@ before the text reaches it (on by default):
 
 They also add `Today is Sunday, 2026-11-29, 14:00.` to the system prompt. Offsets are *replaced* rather than
 annotated, because the model otherwise adds the offset a second time. English and German are supported.
-For a game world with its own calendar, pass `today=` / `Now =` or switch grounding off.
+
+**What is resolved** (examples for Monday 2026-11-30):
+
+| Kind | English | German | Becomes |
+| --- | --- | --- | --- |
+| named day | Friday, on Friday, this/coming Friday, **next Friday** | Freitag, am Freitag, nächsten/kommenden Freitag | `Friday (2026-12-04)` |
+| day of a week | Friday next week, Friday of next week, next week (on) Friday, Friday this week | Freitag nächste Woche, nächste Woche (am) Freitag | `Friday 2026-12-11` |
+| weeks from a day | a week from Friday, two weeks from today/tomorrow | eine Woche nach Freitag, zwei Wochen ab heute | `Friday 2026-12-11` |
+| a whole week | next week, this week, coming week | nächste Woche, diese Woche | `next week (week of 2026-12-07)` |
+| fixed words | today, tonight, tomorrow, the day after tomorrow, yesterday, the day before yesterday | heute, morgen, übermorgen, gestern, vorgestern | `tomorrow (2026-12-01)` |
+| offsets | in 3 days, in two weeks, 2 days ago | in drei Tagen, in zwei Wochen, vor 2 Tagen | `on 2026-12-03` / `am 2026-12-03` |
+| time offsets (need a time of day) | in two hours, in 30 minutes, in half an hour | in zwei Stunden, in einer halben Stunde | `at 2026-11-30T16:00` |
+| month and day | Dec 5, December 5th 2026, 5th of December | 5. Dezember | `Dec 5 (2026-12-05)` |
+
+Rules worth knowing:
+
+- **"next Friday" means the coming Friday**, also on a Monday (2026-12-04 above), and so does "nächsten Freitag".
+  "Friday next week" is the Friday of next week. A named day is never today: "Monday" said on a Monday is in
+  7 days. If your users mean otherwise, change `_upcoming` / `Upcoming`, or ask them.
+- Weeks start on Monday.
+- **Not resolved** (passed to the model unchanged, so validate its answer): end of the month, next month,
+  the weekend, in the evening, around Easter, numeric dates like 12/05, and anything not in the table.
+- Any calendar works, including historical or fictional ones: `ground_dates("tomorrow", now=date(1847, 3, 14))`
+  gives 1847-03-15. Pass your world's date as `today=` (Python) / `ChatOptions.Now` (C#), or switch grounding off.
+- `pi.find_dates(text)` / `Dates.Find(text, now)` return what was recognised, so your app can show or check it.
 
 ### Numbers
 

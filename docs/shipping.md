@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- |
 | **Full** | runtime (CUDA + Vulkan + CPU) + models | 4.4 GB | yes | 369 tokens/s |
 | Full without CUDA | runtime (Vulkan + CPU) + models | 3.6 GB | yes | 274 tokens/s (Vulkan) |
-| Slim | runtime + no models | 0.2–1.0 GB | first run downloads 3.45 GB | same as above |
+| Slim | runtime + no models | about 0.7 GB zipped with CUDA, 0.2 GB without | first run downloads 3.45 GB | same as above |
 
 Recommendation: ship the **full** bundle with CUDA. It is the default of `build_bundle.py` and needs nothing
 installed on the player's PC beyond the graphics driver they already have. Leave CUDA out only when download size
@@ -27,12 +27,11 @@ Slim only if your installer cannot carry 3.5 GB; it needs internet on first run 
 URLs in `package.json` staying up (they point at Hugging Face).
 
 ```powershell
-# full
-python tools\build_bundle.py --out dist\pi --backends cuda,vulkan,cpu --model main=…\gemma-4-E2B_q4_0-it.gguf --model draft=…\mtp-gemma-4-E2B-it.gguf
-# without CUDA
-python tools\build_bundle.py --out dist\pi --backends vulkan,cpu --model main=… --model draft=…
-# slim (models are hashed for verification but not copied)
-python tools\build_bundle.py --out dist\pi --slim --model main=… --model draft=…
+
+python tools\build_bundle.py --out dist\pi                       # full, with CUDA (downloads what it needs once)
+python tools\build_bundle.py --out dist\pi --backends vulkan,cpu # full, without CUDA
+python tools\build_bundle.py --out dist\pi --slim                # slim: models hashed but not copied
+# --model main=PATH --model draft=PATH uses model files you already have instead of downloading them
 ```
 
 With a slim bundle, connect with `fetch=True` (Python) / `fetch: true` (C#), or run `pi-host fetch` from your
@@ -45,7 +44,7 @@ otherwise pass `bundle_dir` / `bundleDir` or set `PI_BUNDLE`.
 
 | Engine / app | Where |
 | --- | --- |
-| .NET app | `pi\` in the output folder (`<Content Include="pi\**" CopyToOutputDirectory="PreserveNewest" />`) |
+| .NET app | `pi\` in the output folder (`<Content Include="pi\**" CopyToOutputDirectory="PreserveNewest" />`; for a bundle outside the project folder `<Content Include="..\pi\**" LinkBase="pi\" CopyToOutputDirectory="PreserveNewest" />`) |
 | Unity | `Assets/StreamingAssets/pi/`, then `Path.Combine(Application.streamingAssetsPath, "pi")` |
 | Unreal | Project Settings → Packaging → Additional Non-Asset Directories to Copy → `pi` |
 | Python app | next to your entry script, or wherever your packager puts data files |
@@ -55,7 +54,7 @@ user's `%LOCALAPPDATA%`.
 
 ## 3. Installer (optional but recommended)
 
-The SDK installs on first `connect`, which costs about 10 seconds the first time on a fast SSD. To move that
+The SDK installs on first `connect`, which costs 10-20 seconds the first time (it copies 3.5 GB; disk speed decides). To move that
 into your installer, run as the installing user:
 
 ```
