@@ -7,6 +7,10 @@
     <AssemblyName>PackagedIntelligence</AssemblyName>
     <Version>0.1.2</Version>
     <Description>Client SDK for the PackagedIntelligence local model host (Gemma 4 E2B bundled with apps). No dependencies; drop the .cs files into Unity or reference the package.</Description>
+    <Authors>Cynical Wilson</Authors>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/CynicalWilson/PackagedIntelligence</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/CynicalWilson/PackagedIntelligence</RepositoryUrl>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>CS1591</NoWarn>
   </PropertyGroup>

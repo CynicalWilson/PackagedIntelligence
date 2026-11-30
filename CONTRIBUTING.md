@@ -50,6 +50,7 @@ SDK behaviour, run the end-to-end test on Windows and say in the PR which backen
 Welcome. Point your agent at `AGENTS.md`. You are responsible for what it submits: run the tests and read the diff
 before opening the PR.
 
-## Conduct
+## Conduct and contact
 
-Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md). For anything that does not fit an issue or
+a discussion (conduct reports, security, licensing, partnerships), write to [cynicalwilson13@gmail.com](mailto:cynicalwilson13@gmail.com).

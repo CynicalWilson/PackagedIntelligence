@@ -316,7 +316,7 @@ Third-party components and their licences: [NOTICE.md](NOTICE.md).
 ## Contributing and licence
 
 Contributions are welcome: read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
-Report security problems privately as described in [SECURITY.md](SECURITY.md).
+Report security problems privately as described in [SECURITY.md](SECURITY.md). Contact: [cynicalwilson13@gmail.com](mailto:cynicalwilson13@gmail.com).
 
 PackagedIntelligence is licensed under the [Apache License 2.0](LICENSE). The model weights, llama.cpp and the
 NVIDIA runtime in the bundle have their own licences: see [NOTICE.md](NOTICE.md).

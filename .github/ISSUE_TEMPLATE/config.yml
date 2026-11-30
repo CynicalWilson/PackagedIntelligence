@@ -2,4 +2,4 @@ blank_issues_enabled: true
 contact_links:
   - name: Security vulnerability
     url: https://github.com/CynicalWilson/PackagedIntelligence/security/advisories/new
-    about: Please report security problems privately, not as an issue.
+    about: Please report security problems privately (or email cynicalwilson13@gmail.com), not as an issue.

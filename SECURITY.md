@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please report security problems privately through GitHub:
+Please report security problems privately, by email to **[cynicalwilson13@gmail.com](mailto:cynicalwilson13@gmail.com)** or through GitHub's
 **Security → Report a vulnerability** on this repository. Do not open a public issue.
 
 You will get an acknowledgement within a week. Fixes are released as a new patch version and noted in

@@ -9,6 +9,12 @@ description = "Client SDK for the PackagedIntelligence local model host (Gemma 4
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = []
+license = {text = "Apache-2.0"}
+authors = [{name = "Cynical Wilson", email = "cynicalwilson13@gmail.com"}]
+
+[project.urls]
+Homepage = "https://github.com/CynicalWilson/PackagedIntelligence"
+Issues = "https://github.com/CynicalWilson/PackagedIntelligence/issues"
 
 [tool.setuptools]
 packages = ["packaged_intelligence"]
